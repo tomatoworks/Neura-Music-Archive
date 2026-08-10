@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Switcher カスタムチャット Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f5ff',
+              100: '#e5edff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+            darkbg: '#0f172a',
+            darkpanel: '#1e293b',
+            darkborder: '#334155'
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+  <!-- Google Fonts Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 変更後 -->
+  <link id="dynamic-google-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Tokumin:wght@400;700&family=Kiwi+Maru:wght@400;500&family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@400;700&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@400;700;900&family=Orbitron:wght@400;700&family=Potta+One&family=Reggae+One&family=RocknRoll+One&family=Stick&family=Train+One&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body class="bg-[var(--bg-color)] text-[var(--text-main)] font-sans h-screen flex flex-col overflow-hidden select-none transition-colors duration-200">
+
+  <header class="h-14 bg-[var(--container-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 z-20 shrink-0 shadow-sm transition-colors duration-200">
+    <div class="flex items-center gap-3">
+      <div class="p-1.5 rounded-lg text-white bg-[var(--accent-color)]" style="box-shadow: 0 4px 15px var(--accent-glow);">
+        <i data-lucide="message-square-code" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight flex items-center gap-2 text-[var(--text-main)]">
+          Stream Switcher専用 カスタムチャット Generator
+          <span class="text-[10px] bg-[var(--accent-glow)] text-[var(--accent-color)] px-2 py-0.5 rounded font-mono font-bold tracking-wide">v2.6.0</span>
+        </h1>
+        <p class="text-[11px] text-[var(--text-sub)] tracking-wide font-medium">OBS連携用 テンプレートHTML インタラクティブ生成ツール</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-3">
+      <!-- 追加: ダークモードトグル -->
+      <button id="btnToggleTheme" class="p-2 text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--card-bg)] rounded-lg flex items-center transition" title="テーマ切り替え">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+      </button>
+      
+      <div class="w-px h-6 bg-[var(--border-color)]"></div>
+
+      <button id="btnImportJson" class="p-2 text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--card-bg)] rounded-lg flex items-center gap-1.5 text-xs font-bold transition border border-transparent hover:border-[var(--border-color)]" title="設定JSON読み込み">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+        <span class="hidden md:inline">インポート</span>
+      </button>
+      <input type="file" id="jsonFileInput" accept=".json" class="hidden">
+
+      <button id="btnExportJson" class="p-2 text-[var(--text-sub)] hover:text-[var(--text-main)] hover:bg-[var(--card-bg)] rounded-lg flex items-center gap-1.5 text-xs font-bold transition border border-transparent hover:border-[var(--border-color)]" title="設定JSON保存">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span class="hidden md:inline">設定保存</span>
+      </button>
+
+      <button id="btnExportHtml" class="ml-2 bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white px-4 py-1.5 rounded-lg font-bold text-xs transition-all transform hover:-translate-y-0.5 flex items-center gap-2" style="box-shadow: 0 4px 15px var(--accent-glow);">
+        <i data-lucide="code" class="w-4 h-4"></i>
+        <span>HTML エクスポート</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex overflow-hidden">
+    
+    <!-- LEFT PANEL: Controls & Settings Sidebar -->
+    <aside class="w-[460px] bg-[var(--container-bg)] border-r border-[var(--border-color)] flex flex-col shrink-0 z-10 transition-colors duration-200">
+      
+      <!-- Tab Navigation -->
+      <div class="flex border-b border-[var(--border-color)] bg-[var(--card-bg)] p-2 gap-1.5 text-xs font-bold overflow-hidden shrink-0 transition-colors duration-200">
+        <!-- 【注: main.js でのタブ切り替え時、activeクラスの付与とともにCSSクラスの付け替えが必要です】 -->
+        <button class="tab-btn active flex-1 whitespace-nowrap px-2 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 bg-[var(--accent-color)] text-white" style="box-shadow: 0 4px 15px var(--accent-glow);" data-tab="tab-global">
+          <i data-lucide="sliders" class="w-3.5 h-3.5"></i> 全体 / ブロック
+        </button>
+        <button class="tab-btn flex-1 whitespace-nowrap px-2 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 bg-[var(--bg-color)] text-[var(--text-sub)] hover:bg-[var(--border-color)] hover:text-[var(--text-main)] border border-transparent" data-tab="tab-text">
+          <i data-lucide="type" class="w-3.5 h-3.5"></i> 文字 / スパチャ
+        </button>
+        <button class="tab-btn flex-1 whitespace-nowrap px-2 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 bg-[var(--bg-color)] text-[var(--text-sub)] hover:bg-[var(--border-color)] hover:text-[var(--text-main)] border border-transparent" data-tab="tab-code">
+          <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i> コード
+        </button>
+      </div>
+
+      <!-- Tab Contents Area -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-5 text-xs bg-[var(--container-bg)] custom-scrollbar">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: 全体 / ブロック設定 (Merged)              -->
+        <!-- ============================================== -->
+        <div id="tab-global" class="tab-content block space-y-5 animate-[fadeIn_0.3s_ease-out]">
+          <div class="border-b border-[var(--border-color)] pb-2">
+            <h2 class="font-bold text-[var(--text-main)] text-[13px] flex items-center gap-2 tracking-wide">
+              <i data-lucide="globe" class="w-4 h-4 text-[var(--accent-color)]"></i> 全体設定 (Global Settings)
+            </h2>
+          </div>
+
+          <!-- NMA風 カードレイアウト1 (全体) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <div class="space-y-1.5">
+              <label class="text-[var(--text-sub)] font-bold flex items-center gap-1.5 text-[11px]">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-[var(--accent-color)]"></i> デザインプリセット
+              </label>
+              <select id="presetSelect" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2.5 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all cursor-pointer font-medium">
+                <optgroup label="スタンダード">
+                  <option value="custom">カスタム (現在の状態)</option>
+                  <option value="dark-modern" selected>ダークモダン (標準)</option>
+                  <option value="pop-cute">ぷっくりポップ</option>
+                  <option value="cyberpunk">ネオンサイバー</option>
+                  <option value="minimal-light">シンプルライト</option>
+                  <option value="glassmorphism">すりガラス</option>
+                </optgroup>
+                <optgroup label="テーマ・ネタ系">
+                  <option value="voxel-retro">レトロゲーム (ボクセル風)</option>
+                  <option value="fantasy-rpg">ファンタジーRPGの窓</option>
+                  <option value="manga-comic">アメコミ・漫画風</option>
+                  <option value="terminal-hacker">ターミナル (ハッカー風)</option>
+                  <option value="warning-tape">KEEP OUT (警告テープ風)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[var(--text-sub)] font-bold flex justify-between text-[11px]">ベースフォント</label>
+              <select id="cfgFontFamily" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2.5 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all font-medium">
+                <optgroup label="定番・ゴシック系">
+                  <option value="Noto Sans JP">Noto Sans JP (標準ゴシック)</option>
+                  <option value="M PLUS Rounded 1c">M PLUS Rounded 1c (丸ゴシック)</option>
+                  <option value="Zen Maru Gothic">Zen Maru Gothic (やわらか丸ゴ)</option>
+                  <option value="Kosugi Maru">Kosugi Maru (小杉丸ゴ)</option>
+                </optgroup>
+                <optgroup label="インパクト・極太">
+                  <option value="Dela Gothic One">Dela Gothic One (デラゴシック)</option>
+                  <option value="Mochiy Pop One">Mochiy Pop One (モチポップ)</option>
+                  <option value="RocknRoll One">RocknRoll One (ロックンロール)</option>
+                  <option value="Reggae One">Reggae One (レゲエ)</option>
+                </optgroup>
+                <optgroup label="ポップ・手書き風">
+                  <option value="Yusei Magic">Yusei Magic (油性マジック)</option>
+                  <option value="Potta One">Potta One (ポッタ)</option>
+                  <option value="Hachi Maru Pop">Hachi Maru Pop (八丸ポップ)</option>
+                  <option value="Kiwi Maru">Kiwi Maru (キウイ丸)</option>
+                </optgroup>
+                <optgroup label="個性的・ネタ系">
+                  <option value="DotGothic16">DotGothic16 (ドットゴシック)</option>
+                  <option value="Stick">Stick (ステッキ)</option>
+                  <option value="Train One">Train One (トレイン / 二重線)</option>
+                  <option value="Orbitron">Orbitron (近未来SF風 / 英数)</option>
+                </optgroup>
+                <optgroup label="明朝体">
+                  <option value="Noto Serif JP">Noto Serif JP (標準明朝)</option>
+                  <option value="Kaisei Tokumin">Kaisei Tokumin (解星特明 / モダン明朝)</option>
+                </optgroup>
+                <optgroup label="システムフォント">
+                  <option value="sans-serif">OS標準サンセリフ</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[var(--text-sub)] font-bold text-[11px]">
+                <label>フォントサイズ基準値</label>
+                <span id="valFontSize" class="font-mono text-[var(--accent-color)] font-bold">14px</span>
+              </div>
+              <input type="range" id="cfgFontSize" min="10" max="28" value="14" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+            </div>
+          </div>
+          
+          <!-- NMA風 カードレイアウト2 (全体) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <div class="space-y-1.5">
+              <label class="text-[var(--text-sub)] font-bold block text-[11px]">レイアウトの重ね順</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center justify-center gap-2 bg-[var(--bg-color)] border border-[var(--border-color)] p-2 rounded-lg cursor-pointer hover:border-[var(--accent-color)] has-[:checked]:border-[var(--accent-color)] has-[:checked]:bg-[var(--accent-glow)] transition-all font-medium text-[var(--text-main)]">
+                  <input type="radio" name="cfgLayoutDir" value="bottom-up" checked class="hidden">
+                  <i data-lucide="arrow-up" class="w-4 h-4 text-[var(--accent-color)]"></i> 下から上
+                </label>
+                <label class="flex items-center justify-center gap-2 bg-[var(--bg-color)] border border-[var(--border-color)] p-2 rounded-lg cursor-pointer hover:border-[var(--accent-color)] has-[:checked]:border-[var(--accent-color)] has-[:checked]:bg-[var(--accent-glow)] transition-all font-medium text-[var(--text-main)]">
+                  <input type="radio" name="cfgLayoutDir" value="top-down" class="hidden">
+                  <i data-lucide="arrow-down" class="w-4 h-4 text-[var(--accent-color)]"></i> 上から下
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[var(--text-sub)] font-bold text-[11px]">
+                <label>最大横幅</label>
+                <span id="valContainerWidth" class="font-mono text-[var(--accent-color)] font-bold">360px</span>
+              </div>
+              <input type="range" id="cfgContainerWidth" min="240" max="600" step="10" value="360" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+            </div>
+          </div>
+
+          <!-- NMA風 カードレイアウト3 (全体) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <h3 class="font-bold text-[var(--text-main)] text-[12px] flex items-center gap-1.5 border-b border-[var(--border-color)] pb-2">
+              <i data-lucide="film" class="w-3.5 h-3.5 text-[var(--accent-color)]"></i> アニメーション設定
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">登場</label>
+                <select id="cfgAnimIn" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2.5 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all font-medium">
+                  <option value="slide-up">下スライド</option>
+                  <option value="slide-left">左スライド</option>
+                  <option value="pop">ポップ</option>
+                  <option value="fade">フェード</option>
+                  <option value="none">なし</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">退場</label>
+                <select id="cfgAnimOut" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2.5 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all font-medium">
+                  <option value="fade">フェード</option>
+                  <option value="none">なし</option>
+                </select>
+              </div>
+            </div>
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between text-[var(--text-sub)] font-bold text-[11px]">
+                <label>コメント表示時間 (0秒で永続)</label>
+                <span id="valDisplayDuration" class="font-mono text-[var(--accent-color)] font-bold">0 秒</span>
+              </div>
+              <input type="range" id="cfgDisplayDuration" min="0" max="60" value="0" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+            </div>
+          </div>
+
+          <!-- ブロック設定見出し (Merged) -->
+          <div class="border-b border-[var(--border-color)] pb-2 pt-4">
+            <h2 class="font-bold text-[var(--text-main)] text-[13px] flex items-center gap-2 tracking-wide">
+              <i data-lucide="square" class="w-4 h-4 text-[var(--accent-color)]"></i> コメントブロック設定
+            </h2>
+          </div>
+
+          <!-- NMA風 カードレイアウト 4 (ブロック: スタイルと背景) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <div class="space-y-2 bg-[var(--bg-color)] p-3 rounded-lg border border-[var(--border-color)]">
+              <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer">
+                <input type="checkbox" id="cfgAvatarOutside" class="w-4 h-4 rounded text-[var(--accent-color)] accent-[var(--accent-color)]">
+                アイコンを枠の外に出す (吹き出しモード)
+              </label>
+              <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer ml-6 pt-2 border-t border-[var(--border-color)]">
+                <input type="checkbox" id="cfgShowTail" class="w-4 h-4 rounded text-[var(--accent-color)] accent-[var(--accent-color)]">
+                吹き出しの「しっぽ」を表示する
+              </label>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[var(--text-sub)] font-bold block text-[11px]">背景色と不透明度</label>
+              <div class="flex items-center gap-3">
+                <div class="relative w-[34px] h-[34px] rounded-lg overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)] shrink-0">
+                  <input type="color" id="cfgBlockBgColor" value="#1e293b" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer">
+                </div>
+                <input type="text" id="cfgBlockBgColorHex" value="#1e293b" class="w-20 bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 font-mono text-center uppercase focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all text-[11px]">
+                <div class="flex-1 flex flex-col">
+                  <span class="text-[10px] text-[var(--text-sub)] font-bold flex justify-between mb-1">
+                    <span>不透明度</span>
+                    <span id="valBlockBgOpacity" class="font-mono text-[var(--accent-color)]">85%</span>
+                  </span>
+                  <input type="range" id="cfgBlockBgOpacity" min="0" max="100" value="85" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+                </div>
+              </div>
+            </div>
+            
+            <div class="space-y-2 pt-2 border-t border-[var(--border-color)]">
+              <label class="text-[var(--text-sub)] font-bold block text-[11px]">シャドウ (影・グロー効果)</label>
+              <select id="cfgBoxShadow" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2.5 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all font-medium">
+                <option value="none">なし</option>
+                <option value="0 4px 6px -1px rgba(0, 0, 0, 0.3)">標準シャドウ (Soft)</option>
+                <option value="0 10px 15px -3px rgba(0, 0, 0, 0.5)">深いドロップシャドウ (Deep)</option>
+                <option value="0 0 10px rgba(59, 130, 246, 0.5)">ブルーグロー (Neon Light)</option>
+                <option value="0 0 12px rgba(236, 72, 153, 0.6)">ピンクグロー (Cyber Glow)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- NMA風 カードレイアウト 5 (ブロック: 枠線と余白) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <h3 class="font-bold text-[var(--text-main)] text-[12px] flex items-center gap-1.5 border-b border-[var(--border-color)] pb-2">
+              <i data-lucide="layout" class="w-3.5 h-3.5 text-[var(--accent-color)]"></i> 枠線と余白
+            </h3>
+            
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">枠線の太さ</label>
+                <input type="number" id="cfgBorderWidth" min="0" max="10" value="1" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 focus:border-[var(--accent-color)] outline-none">
+              </div>
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">スタイル</label>
+                <select id="cfgBorderStyle" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 focus:border-[var(--accent-color)] outline-none">
+                  <option value="solid">実線 (solid)</option>
+                  <option value="dashed">破線 (dashed)</option>
+                  <option value="dotted">点線 (dotted)</option>
+                  <option value="double">二重線 (double)</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <label class="text-[var(--text-sub)] font-bold text-[10px]">枠線の色:</label>
+              <div class="relative w-[28px] h-[28px] rounded-md overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)]">
+                <input type="color" id="cfgBorderColor" value="#334155" class="absolute -top-2 -left-2 w-12 h-12 cursor-pointer">
+              </div>
+              <input type="text" id="cfgBorderColorHex" value="#334155" class="w-20 bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-1.5 font-mono text-center uppercase outline-none text-[10px]">
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-[var(--border-color)]">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[var(--text-sub)] font-bold text-[11px]">
+                  <label>角丸 (Radius)</label>
+                  <span id="valBorderRadius" class="font-mono text-[var(--accent-color)]">12px</span>
+                </div>
+                <input type="range" id="cfgBorderRadius" min="0" max="30" value="12" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[var(--text-sub)] font-bold text-[11px]">
+                  <label>内側余白 (Padding)</label>
+                  <span id="valPadding" class="font-mono text-[var(--accent-color)]">10px</span>
+                </div>
+                <input type="range" id="cfgPadding" min="4" max="24" value="10" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[var(--text-sub)] font-bold text-[11px]">
+                  <label>間隔 (Margin)</label>
+                  <span id="valMarginBottom" class="font-mono text-[var(--accent-color)]">8px</span>
+                </div>
+                <input type="range" id="cfgMarginBottom" min="2" max="24" value="8" class="w-full h-1.5 bg-[var(--bg-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: 文字 / スパチャ設定 (Merged)              -->
+        <!-- ============================================== -->
+        <div id="tab-text" class="tab-content hidden space-y-5 animate-[fadeIn_0.3s_ease-out]">
+          <div class="border-b border-[var(--border-color)] pb-2">
+            <h2 class="font-bold text-[var(--text-main)] text-[13px] flex items-center gap-2 tracking-wide">
+              <i data-lucide="user" class="w-4 h-4 text-[var(--accent-color)]"></i> ユーザー名 (Author Name)
+            </h2>
+          </div>
+
+          <!-- NMA風 カードレイアウト 1 (文字: ユーザー名設定) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[11px]">文字色</label>
+                <div class="flex items-center gap-2">
+                  <div class="relative w-[32px] h-[32px] rounded-lg overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)] shrink-0">
+                    <input type="color" id="cfgAuthorColor" value="#93c5fd" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer">
+                  </div>
+                  <input type="text" id="cfgAuthorColorHex" value="#93c5fd" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 font-mono text-center uppercase outline-none text-[11px]">
+                </div>
+              </div>
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[11px]">フォントウェイト</label>
+                <select id="cfgAuthorWeight" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2.5 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-glow)] outline-none transition-all font-medium">
+                  <option value="normal">標準 (Normal)</option>
+                  <option value="bold" selected>太字 (Bold)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-[var(--border-color)]">
+              <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer">
+                <input type="checkbox" id="cfgShowIcon" checked class="w-4 h-4 rounded text-[var(--accent-color)] accent-[var(--accent-color)]">
+                ユーザーアイコンを表示する
+              </label>
+
+              <div id="iconSubConfig" class="space-y-2 bg-[var(--bg-color)] p-3 rounded-lg border border-[var(--border-color)]">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-[var(--text-sub)] font-bold">サイズ:</span>
+                  <span id="valIconSize" class="font-mono text-[var(--accent-color)] font-bold">28px</span>
+                </div>
+                <input type="range" id="cfgIconSize" min="16" max="48" value="28" class="w-full h-1.5 bg-[var(--border-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+
+                <div class="flex items-center justify-between text-[11px] pt-1">
+                  <span class="text-[var(--text-sub)] font-bold">形状 (角丸):</span>
+                  <span id="valIconRadius" class="font-mono text-[var(--accent-color)] font-bold">50% (円)</span>
+                </div>
+                <input type="range" id="cfgIconRadius" min="0" max="50" value="50" class="w-full h-1.5 bg-[var(--border-color)] rounded-lg appearance-none cursor-pointer outline-none" style="accent-color: var(--accent-color);">
+              </div>
+
+              <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer pt-1">
+                <input type="checkbox" id="cfgShowBadge" checked class="w-4 h-4 rounded text-[var(--accent-color)] accent-[var(--accent-color)]">
+                バッジ (メンバー/モデレーター) を表示
+              </label>
+            </div>
+          </div>
+
+          <div class="border-b border-[var(--border-color)] pb-2 pt-2">
+            <h2 class="font-bold text-[var(--text-main)] text-[13px] flex items-center gap-2 tracking-wide">
+              <i data-lucide="message-square" class="w-4 h-4 text-[var(--accent-color)]"></i> メッセージ本文 (Message Text)
+            </h2>
+          </div>
+
+          <!-- NMA風 カードレイアウト 2 (文字: メッセージ本文設定) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[11px]">本文の文字色</label>
+                <div class="flex items-center gap-2">
+                  <div class="relative w-[32px] h-[32px] rounded-lg overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)] shrink-0">
+                    <input type="color" id="cfgTextColor" value="#f8fafc" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer">
+                  </div>
+                  <input type="text" id="cfgTextColorHex" value="#f8fafc" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 font-mono text-center uppercase outline-none text-[11px]">
+                </div>
+              </div>
+              <div>
+                <label class="text-[var(--text-sub)] font-bold block mb-1 text-[11px]">行間 (Line Height)</label>
+                <input type="number" id="cfgLineHeight" step="0.1" min="1.0" max="2.5" value="1.4" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 outline-none">
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-[var(--border-color)]">
+              <label class="text-[var(--text-sub)] font-bold block text-[11px]">テキストシャドウ / 縁取り</label>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">縁取りの色</label>
+                  <div class="flex items-center gap-2">
+                    <div class="relative w-[28px] h-[28px] rounded-md overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)] shrink-0">
+                      <input type="color" id="cfgTextShadowColor" value="#000000" class="absolute -top-2 -left-2 w-12 h-12 cursor-pointer">
+                    </div>
+                    <input type="text" id="cfgTextShadowColorHex" value="#000000" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-1.5 font-mono text-center uppercase outline-none text-[10px]">
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">縁取りタイプ</label>
+                  <select id="cfgTextStrokeType" class="w-full bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-1.5 outline-none text-[11px]">
+                    <option value="drop">ぼかし (Standard)</option>
+                    <option value="outline">くっきり黒縁 (1px)</option>
+                    <option value="thick-outline">太枠フチ取り (2px)</option>
+                    <option value="none">なし</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- スパチャ・メンバーシップ見出し (Merged) -->
+          <div class="border-b border-[var(--border-color)] pb-2 pt-4">
+            <h2 class="font-bold text-[var(--text-main)] text-[13px] flex items-center gap-2 tracking-wide">
+              <i data-lucide="badge-dollar-sign" class="w-4 h-4 text-[var(--accent-color)]"></i> スパチャ・メンバーシップ
+            </h2>
+          </div>
+
+          <!-- NMA風 カードレイアウト 3 (スパチャ設定) -->
+          <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border-color)] p-4 flex flex-col gap-4 shadow-[var(--shadow-card)] transition-colors duration-200">
+            <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer">
+              <input type="checkbox" id="cfgEnableSuperchat" checked class="w-4 h-4 rounded text-[var(--accent-color)] accent-[var(--accent-color)]">
+              特別ハイライト表示を有効にする
+            </label>
+
+            <div id="superchatSubConfig" class="space-y-4 border-t border-[var(--border-color)] pt-4">
+              <div class="space-y-2">
+                <label class="text-[var(--text-sub)] font-bold block text-[11px]">スパチャのテーマ設定</label>
+                <div class="space-y-2 bg-[var(--bg-color)] p-3 rounded-lg border border-[var(--border-color)]">
+                  <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer">
+                    <input type="radio" name="cfgScColorMode" value="youtube" checked class="accent-[var(--accent-color)]">
+                    YouTube公式の金額に応じたテーマカラーを使用
+                  </label>
+                  <label class="flex items-center gap-2 text-[var(--text-main)] font-bold text-[11px] cursor-pointer pt-2 border-t border-[var(--border-color)]">
+                    <input type="radio" name="cfgScColorMode" value="custom" class="accent-[var(--accent-color)]">
+                    カスタム一括カラーで上書き
+                  </label>
+                </div>
+              </div>
+
+              <div id="scCustomColorGroup" class="hidden grid grid-cols-2 gap-3 pl-4 border-l-2 border-[var(--border-color)]">
+                <div>
+                  <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">スパチャ背景色</label>
+                  <div class="relative w-full h-[32px] rounded-lg overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)]">
+                    <input type="color" id="cfgScBgColor" value="#e11d48" class="absolute -top-2 -left-2 w-[150%] h-[150%] cursor-pointer">
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[var(--text-sub)] font-bold block mb-1 text-[10px]">スパチャ文字色</label>
+                  <div class="relative w-full h-[32px] rounded-lg overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)]">
+                    <input type="color" id="cfgScTextColor" value="#ffffff" class="absolute -top-2 -left-2 w-[150%] h-[150%] cursor-pointer">
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2 border-t border-[var(--border-color)] pt-3">
+                <label class="text-[var(--text-sub)] font-bold block text-[11px]">新規メンバー登録時の背景色</label>
+                <div class="flex items-center gap-2">
+                  <div class="relative w-[34px] h-[34px] rounded-lg overflow-hidden cursor-pointer shadow-sm border border-[var(--border-color)] shrink-0">
+                    <input type="color" id="cfgMemberBgColor" value="#0f766e" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer">
+                  </div>
+                  <input type="text" id="cfgMemberBgColorHex" value="#0f766e" class="w-24 bg-[var(--bg-color)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg p-2 font-mono uppercase text-center outline-none text-[11px]">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: コード                                  -->
+        <!-- ============================================== -->
+        <div id="tab-code" class="tab-content hidden space-y-5 animate-[fadeIn_0.3s_ease-out]">
+          <div class="border-b border-[var(--border-color)] pb-2 flex items-center justify-between">
+            <h2 class="font-bold text-[var(--text-main)] text-[13px] flex items-center gap-2 tracking-wide">
+              <i data-lucide="code" class="w-4 h-4 text-[var(--accent-color)]"></i> 生成されたテンプレートHTML
+            </h2>
+            <button id="btnCopyCode" class="text-[11px] bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] px-3 py-1.5 rounded-lg border border-[var(--border-color)] flex items-center gap-1.5 font-bold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> コピー
+            </button>
+          </div>
+
+          <p class="text-[11px] text-[var(--text-sub)] leading-relaxed font-medium">
+            このコードは Stream Switcher (SS) のローカルサーバーと通信し、チャットを取得する単一の完全独立型HTMLです。<br>
+            <span class="text-[10px] text-emerald-500 font-bold">※OBSのセキュリティ制約を受けないため、超軽量で安定して動作します。</span>
+          </p>
+
+          <pre class="bg-[#0a0a0a] p-4 rounded-xl border border-[#222] text-[10px] font-mono text-emerald-400 overflow-x-auto h-80 select-text leading-relaxed custom-scrollbar shadow-inner" id="codePreviewArea">
+<!-- Generated HTML will be dynamic here -->
+          </pre>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Live Preview Workspace -->
+    <main class="flex-1 flex flex-col bg-[var(--bg-color)] relative overflow-hidden transition-colors duration-200">
+      
+      <!-- Preview Header Controls -->
+      <div class="h-10 bg-[var(--container-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-4 text-xs z-10 shrink-0 shadow-sm transition-colors duration-200">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 font-bold text-[var(--text-main)]">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+            リアルタイムプレビュー
+          </span>
+          <span class="text-[var(--text-sub)] text-[11px] font-medium tracking-wide">| OBS表示のリアルタイム確認</span>
+        </div>
+
+        <!-- Platform & Background Controls -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1 bg-[var(--bg-color)] rounded-lg border border-[var(--border-color)] p-1 transition-colors">
+            <button class="btn-preview-platform px-2 py-0.5 rounded text-[10px] font-bold transition-colors bg-[var(--card-bg)] text-rose-500 shadow-sm border border-[var(--border-color)]" data-platform="youtube">
+              YouTube
+            </button>
+            <button class="btn-preview-platform px-2 py-0.5 rounded text-[10px] font-bold transition-colors text-[var(--text-sub)] hover:text-[var(--text-main)]" data-platform="twitch">
+              Twitch
+            </button>
+          </div>
+          <div class="w-px h-4 bg-[var(--border-color)]"></div>
+          <div class="flex items-center gap-1 bg-[var(--bg-color)] rounded-lg border border-[var(--border-color)] p-1 transition-colors">
+            <span class="text-[10px] text-[var(--text-sub)] font-bold mr-1 pl-1">背景:</span>
+            <button class="btn-preview-bg p-1 rounded hover:bg-[var(--border-color)] text-[var(--text-sub)] active" data-bg="checkerboard" title="透過チェッカー">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+            </button>
+            <button class="btn-preview-bg p-1 rounded hover:bg-[var(--border-color)] text-[var(--text-sub)]" data-bg="dark" title="ダーク背景">
+              <i data-lucide="square" class="w-3.5 h-3.5 fill-slate-900 text-slate-900"></i>
+            </button>
+            <button class="btn-preview-bg p-1 rounded hover:bg-[var(--border-color)] text-[var(--text-sub)]" data-bg="light" title="ライト背景">
+              <i data-lucide="square" class="w-3.5 h-3.5 fill-slate-100 text-slate-100"></i>
+            </button>
+            <button class="btn-preview-bg p-1 rounded hover:bg-[var(--border-color)] text-[var(--text-sub)]" data-bg="game" title="ゲーム画面風サンプル">
+              <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Canvas Area -->
+      <div id="previewCanvas" class="flex-1 bg-checkerboard relative flex justify-center p-8 overflow-hidden transition-all duration-300">
+        <!-- Game Background Mockup (Hidden by default) -->
+        <div id="gameBgMock" class="absolute inset-0 bg-cover bg-center opacity-0 pointer-events-none transition-opacity duration-300" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1200&auto=format&fit=crop');">
+          <div class="absolute inset-0 bg-black/30"></div>
+        </div>
+
+        <!-- Chat Container Mock -->
+        <div id="previewChatWrapper" class="w-[360px] h-full flex flex-col justify-end relative z-10 transition-all duration-200">
+          <div id="previewChatContainer" class="w-full flex flex-col gap-0 transition-all">
+            <!-- Dynamic dummy comments will be injected here -->
+          </div>
+        </div>
+      </div>
+
+      <footer class="h-14 bg-[var(--container-bg)] border-t border-[var(--border-color)] flex items-center justify-between px-4 z-10 shrink-0 shadow-sm transition-colors duration-200">
+        <div class="flex items-center gap-2" id="testSendYoutube">
+          <span class="text-[11px] text-[var(--text-sub)] font-bold mr-1">テスト送信:</span>
+          <button id="btnSendNormal" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] rounded-lg border border-[var(--border-color)] text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="message-square" class="w-3.5 h-3.5 text-[var(--accent-color)]"></i> 通常
+          </button>
+          <button id="btnSendMember" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] rounded-lg border border-[var(--border-color)] text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="star" class="w-3.5 h-3.5 text-emerald-500"></i> メンバー
+          </button>
+          <button id="btnSendSuperchat" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] rounded-lg border border-[var(--border-color)] text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="circle-dollar-sign" class="w-3.5 h-3.5 text-rose-500"></i> スパチャ
+          </button>
+        </div>
+        <div class="flex items-center gap-2 hidden" id="testSendTwitch">
+          <span class="text-[11px] text-[var(--text-sub)] font-bold mr-1 text-purple-400">Twitchテスト:</span>
+          <button id="btnSendTwitchNormal" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] rounded-lg border border-[var(--border-color)] text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="message-square" class="w-3.5 h-3.5 text-purple-400"></i> 通常
+          </button>
+          <button id="btnSendTwitchEmote" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] rounded-lg border border-[var(--border-color)] text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="smile" class="w-3.5 h-3.5 text-purple-400"></i> スタンプ
+          </button>
+          <button id="btnSendTwitchSub" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-[var(--card-bg)] text-[var(--text-main)] rounded-lg border border-[var(--border-color)] text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="star" class="w-3.5 h-3.5 text-emerald-400"></i> サブスク
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-1.5 text-[11px] text-[var(--text-main)] font-bold cursor-pointer bg-[var(--bg-color)] px-3 py-1.5 rounded-lg border border-[var(--border-color)] transition-colors">
+            <input type="checkbox" id="chkAutoStream" class="rounded text-[var(--accent-color)] accent-[var(--accent-color)]">
+            自動流し込み (2秒)
+          </label>
+          <button id="btnClearChat" class="px-3 py-1.5 bg-[var(--bg-color)] hover:bg-rose-500/10 text-[var(--text-sub)] hover:text-rose-500 rounded-lg border border-[var(--border-color)] hover:border-rose-500/50 text-[11px] font-bold flex items-center gap-1.5 transition" title="プレビュー全消去">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> クリア
+          </button>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-20 right-6 bg-[var(--accent-color)] text-white px-5 py-3 rounded-xl shadow-[var(--shadow-plate)] text-[13px] font-bold flex items-center gap-2.5 transform translate-y-10 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toastMsg">通知メッセージ</span>
+  </div>
+
+  <script src="./presets.js" defer></script>
+  <script src="./main.js" defer></script>
+</body>
+</html>

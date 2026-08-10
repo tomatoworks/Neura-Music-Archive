@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neura Stream Switcher (NSS) - ワンオペ配信者のための無料コントロールステーション</title>
+    <meta name="description" content="OBSの操作・音量事故・BGM管理をこれ1画面で完結。YouTube Live & Twitchに対応した完全無料の配信コントロールアプリ。">
+
+    <!-- Open Graph / OGP -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://neura-music.com/apps/nss/">
+    <meta property="og:title" content="Neura Stream Switcher (NSS)">
+    <meta property="og:description" content="OBSの操作・音量管理・BGM管理をこれ1画面で完結。無料配信コントロールアプリ。">
+    <meta property="og:image" content="https://neura-music.com/apps/nss/hero-app-preview.webp">
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="https://neura-music.com/apps/nss/" class="brand-logo">
+                <span class="logo-accent">Neura</span> Stream Switcher
+            </a>
+            <nav class="nav-links">
+                <a href="#features">特徴</a>
+                <a href="#slots">スロット機能</a>
+                <a href="#download">ダウンロード</a>
+                <a href="manual.html">マニュアル</a>
+                <a href="privacy.html">プライバシーポリシー</a>
+            </nav>
+            <div class="nav-cta">
+                <a href="#download" class="btn btn-primary btn-sm">無料ダウンロード</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-container">
+            <div class="hero-content fade-in-up">
+                <div class="badge">Windows 11 対応 / 完全無料アプリ</div>
+                <h1 class="hero-title">
+                    OBSの操作・音量制御・BGM管理を、<br>
+                    <span class="text-gradient">これ1画面で。</span>
+                </h1>
+                <p class="hero-subtitle">
+                    YouTube Live ＆ Twitch 完全対応。プラットフォーム連動6シーン切替、6chミキサー、低負荷Rust
+                    BGMプレイヤーを統合した、ワンオペ配信者のためのオールインワン・コントロールステーション。
+                </p>
+                <div class="hero-actions">
+                    <a href="#download" class="btn btn-primary btn-lg">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Windows版を無料ダウンロード
+                    </a>
+                    <a href="manual.html" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">
+                        オンラインマニュアルを見る
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-media fade-in-up delay-200">
+                <div class="app-frame-wrapper">
+                    <!-- IMAGE PLACEHOLDER: hero-app-preview.webp -->
+                    <!-- [推奨画像 spec]: NSSアプリ全画面（MIXERスロット選択時、アスペクト比9:16縦長UIの全体表示スクリーンショット） -->
+                    <img src="hero-app-preview.webp" alt="Neura Stream Switcher メインUI画面" class="app-screenshot"
+                        loading="eager">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: hero-app-preview.webp</span>
+                        <small>（アプリ全体画面・MIXERスロット選択時のスクショ）</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Section -->
+    <section id="features" class="features-section">
+        <div class="container">
+            <div class="section-header text-center fade-in-up">
+                <h2 class="section-title">ワンオペ配信を強力に支える、6つのコア機能</h2>
+                <p class="section-subtitle">複雑な設定や面倒な手作業を排除し、初心者でも迷わず安全に配信をコントロールできます。</p>
+            </div>
+
+            <!-- Feature 1 -->
+            <div class="feature-row fade-in-up">
+                <div class="feature-text">
+                    <div class="feature-icon-badge">01</div>
+                    <h3 class="feature-heading">シーン切替に音量プリセット・BGMが自動連動</h3>
+                    <p class="feature-description">
+                        ボタンひとつで画面切り替えと同時に、BGMの自動クロスフェードやマイク・ゲーム音の音量プリセットが瞬時に適用されます。待機画面でのマイク消し忘れや、ゲーム開始時の音量事故を物理的に防ぎます。
+                    </p>
+                </div>
+                <div class="feature-media">
+                    <!-- IMAGE PLACEHOLDER: feature-scenes-mixer.webp -->
+                    <!-- [推奨画像 spec]: 画面上部のシーンタイルとミキサーフェーダー部分の拡大スクリーンショット -->
+                    <img src="feature-scenes-mixer.webp" alt="シーン切替と音量プリセット連動画面" class="feature-img">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: feature-scenes-mixer.webp</span>
+                        <small>（シーンタイルと6chミキサー領域のスクショ）</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="feature-row reverse fade-in-up">
+                <div class="feature-text">
+                    <div class="feature-icon-badge">02</div>
+                    <h3 class="feature-heading">面倒な枠管理・配信キー同期をワンタッチ化</h3>
+                    <p class="feature-description">
+                        YouTubeの予約枠管理や固定キー即時配信に対応。「OBSに設定」ボタンを押すだけで、面倒なストリームキーのコピー＆ペースト作業なしでOBSへ安全・確実に設定を流し込めます。
+                    </p>
+                </div>
+                <div class="feature-media">
+                    <!-- IMAGE PLACEHOLDER: feature-stream-profile.webp -->
+                    <!-- [推奨画像 spec]: 配信枠プロファイル選択と「OBSに設定」ボタン周辺のスクショ -->
+                    <img src="feature-stream-profile.webp" alt="配信枠・ストリームキーのワンタッチ同期画面" class="feature-img">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: feature-stream-profile.webp</span>
+                        <small>（配信枠パネル・OBS同期ボタンのスクショ）</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="feature-row fade-in-up">
+                <div class="feature-text">
+                    <div class="feature-icon-badge">03</div>
+                    <h3 class="feature-heading">簡単チャット確認 ＆ OBSコメントオーバーレイ</h3>
+                    <p class="feature-description">
+                        配信が始まるとチャットへ自動接続。アプリ内で手軽にコメントを確認・ピン留めできるだけでなく、外部連携サービスを使わずにOBSの配信画面上へ美しいコメント表示を直接インジェクションできます。
+                    </p>
+                </div>
+                <div class="feature-media">
+                    <!-- IMAGE PLACEHOLDER: feature-chat-overlay.webp -->
+                    <!-- [推奨画像 spec]: CHAT VIEWERスロットとOBS上のチャットオーバーレイ表示のスクショ -->
+                    <img src="feature-chat-overlay.webp" alt="チャット確認とOBSオーバーレイ機能" class="feature-img">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: feature-chat-overlay.webp</span>
+                        <small>（チャットビューワーとOBS画面へのコメント表示スクショ）</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="feature-row reverse fade-in-up">
+                <div class="feature-text">
+                    <div class="feature-icon-badge">04</div>
+                    <h3 class="feature-heading">配信ステータス ＆ マイク入力のリアルタイム監視</h3>
+                    <p class="feature-description">
+                        マイクの音声入力レベルや、エンコード・レンダリング・ネットワークの負荷状況をアイコンとメーターで常時表示。「いま音が出ているか」「配信が重くなっていないか」をひと目で確認できます。
+                    </p>
+                </div>
+                <div class="feature-media">
+                    <!-- IMAGE PLACEHOLDER: feature-status-monitor.webp -->
+                    <!-- [推奨画像 spec]: 2x2ステータスグリッド（MICレベルメーター、NETWORK, ENCODE, RENDER）の拡大スクショ -->
+                    <img src="feature-status-monitor.webp" alt="リアルタイムステータス監視画面" class="feature-img">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: feature-status-monitor.webp</span>
+                        <small>（ステータスグリッドとMICメーター領域のスクショ）</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="feature-row fade-in-up">
+                <div class="feature-text">
+                    <div class="feature-icon-badge">05</div>
+                    <h3 class="feature-heading">スイッチひとつで YouTube ＆ Twitch マルチ対応</h3>
+                    <p class="feature-description">
+                        ヘッダーのトグルスイッチを切り替えるだけで、配信先プラットフォームが即座に変更。プラットフォームごとに用意した専用のメイン画面やミキサー音量バランスへ自動で一括切り替えされます。
+                    </p>
+                </div>
+                <div class="feature-media">
+                    <!-- IMAGE PLACEHOLDER: feature-multi-platform.webp -->
+                    <!-- [推奨画像 spec]: ヘッダーのYouTube/Twitch切り替えスイッチとプロファイル選択パネルのスクショ -->
+                    <img src="feature-multi-platform.webp" alt="YouTubeとTwitchのマルチ切替機能" class="feature-img">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: feature-multi-platform.webp</span>
+                        <small>（ヘッダーのマルチプラットフォーム切替部のスクショ）</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="feature-row reverse fade-in-up">
+                <div class="feature-text">
+                    <div class="feature-icon-badge">06</div>
+                    <h3 class="feature-heading">自由自在なカスタムHTMLテンプレートと直感レイアウト</h3>
+                    <p class="feature-description">
+                        用意したカスタムHTMLを読み込み、OBSへ直接インジェクション。YouTubeとTwitchを1つのテンプレートでシームレスに描画します。OBS上でリサイズした配置をアプリへ自動保存する「逆引き取得」にも対応し、配信画面の世界観を思い通りに構築できます。
+                    </p>
+                    <div style="margin-top: 20px;">
+                        <a href="Custom/index.html" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                            </svg>
+                            カスタムGeneratorを開く
+                        </a>
+                    </div>
+                </div>
+                <div class="feature-media">
+                    <!-- IMAGE PLACEHOLDER: feature-custom-template.webp -->
+                    <img src="feature-custom-template.webp" alt="カスタムテンプレート設定画面" class="feature-img">
+                    <div class="placeholder-tag">
+                        <span>📷 掲載画像: feature-custom-template.webp</span>
+                        <small>（設定画面のテンプレート指定部とOBSプレビューのスクショ）</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Video Section -->
+    <section class="demo-section">
+        <div class="container">
+            <div class="section-header text-center fade-in-up">
+                <h2 class="section-title">ワンタッチで、すべてが完全同期</h2>
+                <p class="section-subtitle">シーンの切り替え、BGMのクロスフェード、ミキサーの音量プリセットが一瞬で適用されます。</p>
+            </div>
+            <div class="demo-video-wrapper fade-in-up delay-100">
+                <!-- VIDEO / GIF PLACEHOLDER: demo-walkthrough.mp4 -->
+                <!-- [推奨動画 spec]: シーンボタン（STANDBY -> MAIN -> PAUSE）を押してBGMとフェーダーが自動追従する5〜10秒の操作画面デモ動画/GIF -->
+                <video id="demoVideo" class="demo-video" autoplay loop muted playsinline poster="demo-poster.webp">
+                    <source src="demo-walkthrough.mp4" type="video/mp4">
+                    ご使用のブラウザは動画再生に対応していません。
+                </video>
+                <button type="button" id="toggleSoundBtn" class="sound-toggle-btn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    </svg>
+                    <span>サウンドをオンにする</span>
+                </button>
+                <div class="placeholder-tag video-tag">
+                    <span>🎬 掲載動画: demo-walkthrough.mp4</span>
+                    <small>（シーン切替に連動してBGM・音量が動く5〜10秒のデモ動画）</small>
+                </div>
+            </div>
+            <p class="demo-note fade-in-up delay-100">※NSS のプレビューはフェード演出を含まず、OBS の最終結果だけを表示します。</p>
+        </div>
+    </section>
+
+    <!-- 3 Slots Section -->
+    <section id="slots" class="slots-section">
+        <div class="container">
+            <div class="section-header text-center fade-in-up">
+                <h2 class="section-title">画面下部を支える 3つの統合スロット</h2>
+                <p class="section-subtitle">ミキサー、BGM再生、チャット監視をタブ1つでシームレスに切り替え可能。</p>
+            </div>
+
+            <div class="slots-grid fade-in-up delay-100">
+                <!-- Slot Card 1 -->
+                <div class="slot-card">
+                    <div class="slot-card-header">
+                        <span class="slot-tag">MIXER</span>
+                        <h3>6ch 統合ミキサー</h3>
+                    </div>
+                    <p class="slot-card-desc">
+                        OBSの入力音声とリアルタイムで双方向同期。対数スケールの高精度レベルメーターとプラットフォーム別プリセット保存により、理想の音量バランスを自動維持します。
+                    </p>
+                    <div class="slot-media">
+                        <!-- IMAGE PLACEHOLDER: slot-mixer.webp -->
+                        <!-- [推奨画像 spec]: STREAM & MIXERスロット選択時のフェーダー＆配信コントロール部分のスクショ -->
+                        <img src="slot-mixer.webp" alt="MIXERスロット画面" class="slot-img">
+                        <div class="placeholder-tag">
+                            <span>📷 掲載画像: slot-mixer.webp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slot Card 2 -->
+                <div class="slot-card">
+                    <div class="slot-card-header">
+                        <span class="slot-tag">PLAYER</span>
+                        <h3>内蔵BGMプレイヤー</h3>
+                    </div>
+                    <p class="slot-card-desc">
+                        Rust(rodio)基盤の超軽量BGMエンジンを内蔵。リアルタイム音量調整、フェード音量復帰記憶、自動修復（セルフヒーリング）により音事故を物理的にシャットアウトします。
+                    </p>
+                    <div class="slot-media">
+                        <!-- IMAGE PLACEHOLDER: slot-player.webp -->
+                        <!-- [推奨画像 spec]: PLAYERスロット選択時のBGMリストとマスターフェーダー画面 -->
+                        <img src="slot-player.webp" alt="PLAYERスロット画面" class="slot-img">
+                        <div class="placeholder-tag">
+                            <span>📷 掲載画像: slot-player.webp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slot Card 3 -->
+                <div class="slot-card">
+                    <div class="slot-card-header">
+                        <span class="slot-tag">CHAT</span>
+                        <h3>ラグゼロ チャットビューワー</h3>
+                    </div>
+                    <p class="slot-card-desc">
+                        YouTubeの通信インターセプト（ラグゼロ受信）やTwitch IRC接続に対応。コメントの固定（Pin）・ハイライト表示や、OBSシーン追従オーバーレイ表示をサポート。
+                    </p>
+                    <div class="slot-media">
+                        <!-- IMAGE PLACEHOLDER: slot-chat.webp -->
+                        <!-- [推奨画像 spec]: CHAT VIEWERスロット選択時のコメント一覧・ピン留め画面のスクショ -->
+                        <img src="slot-chat.webp" alt="CHAT VIEWERスロット画面" class="slot-img">
+                        <div class="placeholder-tag">
+                            <span>📷 掲載画像: slot-chat.webp</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download & Specs Section -->
+    <section id="download" class="download-section">
+        <div class="container text-center">
+            <div class="download-box fade-in-up">
+                <div class="badge badge-accent">FREE DOWNLOAD</div>
+                <h2 class="download-title">新しい配信環境を、今すぐ無料で。</h2>
+                <p class="download-subtitle">ご利用スタイルに合わせて選べる2つの配布形式を用意しています。</p>
+
+                <!-- Download Cards Grid -->
+                <div class="download-options-grid">
+
+                    <!-- Option 1: Microsoft Store版 -->
+                    <div class="download-card highlight-card">
+                        <div class="download-card-badge badge-store">おすすめ / 安心・自動更新</div>
+                        <h3 class="download-card-title">Microsoft Store 版</h3>
+                        <p class="download-card-desc">Windows公式ストア経由の安心インストール</p>
+
+                        <ul class="download-merits">
+                            <li><span class="merit-icon">✓</span> SmartScreenの安全警告が出ずスムーズ起動</li>
+                            <li><span class="merit-icon">✓</span> アプリの自動バックグラウンドアップデート対応</li>
+                            <li><span class="merit-icon">✓</span> ワンクリックで簡単にインストール完了</li>
+                        </ul>
+
+                        <div class="download-info-box box-store">
+                            <strong>🛡️ 公式ストア審査通過済み</strong>
+                            <p>Microsoftによるセキュリティ審査をクリアしています。システム領域への不要なアクセスもなく、完全自動更新で常に最新版を安全にご利用いただけます。</p>
+                        </div>
+
+                        <a href="#" class="btn btn-primary btn-card-action">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" />
+                            </svg>
+                            <span>Microsoft Store から入手</span>
+                        </a>
+                        <small class="download-note">v1.0.0 (Windows 11 64bit) / 完全無料</small>
+                    </div>
+
+                    <!-- Option 2: ポータブル（Zip）版 -->
+                    <div class="download-card">
+                        <div class="download-card-badge badge-portable">ポータブル / 環境完全非破壊</div>
+                        <h3 class="download-card-title">ポータブル (Zip) 版</h3>
+                        <p class="download-card-desc">解凍するだけで使えるインストーラー不要版</p>
+
+                        <ul class="download-merits">
+                            <li><span class="merit-icon">✓</span> レジストリを汚さず、不要になればフォルダ削除で完結</li>
+                            <li><span class="merit-icon">✓</span> USBメモリや外部ストレージに入れて持ち運び可能</li>
+                            <li><span class="merit-icon">✓</span> インストール権限がない環境でも即起動可能</li>
+                        </ul>
+
+                        <div class="download-info-box box-warning">
+                            <strong>⚠️ 起動時の警告表示について</strong>
+                            <p>個人開発のためデジタル署名（コード署名）を組み込んでいません。初回起動時に『WindowsによってPCが保護されました』と青い警告画面が出ますが、<b>『詳細情報』→『実行』</b>を押すことで起動できます。
+                            </p>
+                        </div>
+
+                        <a href="https://cdn.neura-music.com/apps/Stream%20Switcher.zip" class="btn btn-secondary btn-card-action">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>Zip版を直接ダウンロード</span>
+                        </a>
+                        <small class="download-note">v1.0.0 (Windows 11 64bit) / 完全無料</small>
+                    </div>
+
+                </div>
+
+                <!-- App Specs -->
+                <div class="specs-grid">
+                    <div class="spec-item">
+                        <span class="spec-label">対応OS</span>
+                        <span class="spec-value">Windows 11 (64bit)</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">必要ソフトウェア</span>
+                        <span class="spec-value">OBS Studio v28.0以降 (WebSocket 5.x)</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">対応プラットフォーム</span>
+                        <span class="spec-value">YouTube Live / Twitch</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">ライセンス</span>
+                        <span class="spec-value">フリーウェア（商用利用可能）</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo">Neura Stream Switcher</div>
+                <p class="footer-copy">© 2026 NEURA Project / Powered by Tomato Works.</p>
+            </div>
+            <div class="footer-links">
+                <a href="manual.html">運用マニュアル</a>
+                <a href="privacy.html">プライバシーポリシー</a>
+                <a href="https://neura-music.com/" target="_blank" rel="noopener">NEURA MusicArchive</a>
+                <a href="mailto:neura.jp.project@gmail.com">お問い合わせ・不具合報告</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

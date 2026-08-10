@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>運用マニュアル - Neura Stream Switcher (NSS)</title>
+    <meta name="description" content="Neura Stream Switcher (NSS) のセットアップ・OBS事前設定・YouTube予約配信およびTwitchライブ配信の完全運用マニュアル。">
+    
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .manual-section {
+            padding: 140px 0 100px 0;
+        }
+
+        .manual-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .manual-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+            margin-bottom: 40px;
+        }
+
+        .manual-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .manual-meta {
+            display: flex;
+            gap: 24px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        /* 目次 (Table of Contents) */
+        .toc-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 24px 28px;
+            margin-bottom: 48px;
+        }
+
+        .toc-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-emerald);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .toc-list a {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            transition: color var(--transition-fast);
+            display: inline-block;
+        }
+
+        .toc-list a:hover {
+            color: var(--accent-emerald);
+        }
+
+        /* コンテンツスタイル */
+        .manual-content h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 50px 0 24px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-emerald);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .manual-content h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin: 36px 0 16px 0;
+        }
+
+        .manual-content p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .manual-content ul, .manual-content ol {
+            color: var(--text-secondary);
+            padding-left: 24px;
+            margin-bottom: 24px;
+            font-size: 0.98rem;
+            line-height: 1.8;
+        }
+
+        .manual-content li {
+            margin-bottom: 8px;
+        }
+
+        /* 要点・注意点ハイライトカード */
+        .summary-card {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid var(--border-highlight);
+            border-left: 4px solid var(--accent-emerald);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin: 24px 0 32px 0;
+        }
+
+        .summary-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-emerald);
+            margin-bottom: 12px;
+        }
+
+        .warning-box {
+            background: rgba(244, 63, 94, 0.08);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            border-left: 4px solid var(--accent-rose);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin: 16px 0 24px 0;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .warning-box strong {
+            color: var(--accent-rose);
+        }
+
+        /* スクショ画像配置スペース（メディアカード） */
+        .screenshot-container {
+            margin: 24px 0 32px 0;
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-highlight);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .screenshot-img {
+            max-width: 100%;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* 画像が未配置の場合のプレースホルダータグ表示 */
+        .screenshot-placeholder {
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: var(--radius-sm);
+            border: 1px dashed var(--accent-emerald);
+            color: var(--accent-emerald);
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .screenshot-placeholder code {
+            display: block;
+            font-weight: bold;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin: 6px 0;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .screenshot-placeholder small {
+            color: var(--text-muted);
+            display: block;
+            margin-top: 6px;
+        }
+
+        /* プラットフォーム切り替えタブUI */
+        .platform-switcher {
+            display: flex;
+            gap: 12px;
+            margin: 32px 0 40px 0;
+            background: var(--bg-secondary);
+            padding: 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .platform-btn {
+            flex: 1;
+            min-width: 160px;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .platform-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .platform-btn.active[data-target="all"] {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-color: var(--border-highlight);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .platform-btn.active[data-target="youtube"] {
+            background: rgba(244, 63, 94, 0.15);
+            color: var(--accent-rose);
+            border-color: rgba(244, 63, 94, 0.4);
+            box-shadow: 0 4px 15px rgba(244, 63, 94, 0.2);
+        }
+
+        .platform-btn.active[data-target="twitch"] {
+            background: rgba(192, 132, 252, 0.15);
+            color: var(--accent-purple);
+            border-color: rgba(192, 132, 252, 0.4);
+            box-shadow: 0 4px 15px rgba(192, 132, 252, 0.2);
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .badge-youtube {
+            background: rgba(244, 63, 94, 0.15);
+            color: var(--accent-rose);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .badge-twitch {
+            background: rgba(192, 132, 252, 0.15);
+            color: var(--accent-purple);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+        }
+
+        /* フィルタリング表示用クラス */
+        .platform-content {
+            transition: opacity var(--transition-fast);
+        }
+
+        .platform-hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .manual-card {
+                padding: 24px;
+            }
+            .manual-title {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="https://neura-music.com/apps/nss/" class="brand-logo">
+                <span class="logo-accent">Neura</span> Stream Switcher
+            </a>
+            <nav class="nav-links">
+                <a href="index.html#features">特徴</a>
+                <a href="index.html#slots">スロット機能</a>
+                <a href="index.html#download">ダウンロード</a>
+                <a href="manual.html">マニュアル</a>
+                <a href="privacy.html">プライバシーポリシー</a>
+            </nav>
+            <div class="nav-cta">
+                <a href="index.html#download" class="btn btn-primary btn-sm">無料ダウンロード</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Manual Section -->
+    <section class="manual-section">
+        <div class="container">
+            <div class="manual-card">
+                <div class="manual-header">
+                    <div class="badge">DOCUMENTATION</div>
+                    <h1 class="manual-title">Neura Stream Switcher (NSS) 運用マニュアル</h1>
+                    <div class="manual-meta">
+                        <span>対象バージョン: v1.0 以降</span>
+                        <span>対応OS: Windows 11</span>
+                        <span>連携ソフト: OBS Studio v28.0+</span>
+                    </div>
+                </div>
+
+                <!-- プラットフォーム選択スイッチャー -->
+                <div class="platform-switcher">
+                    <button type="button" class="platform-btn active" data-target="all">
+                        <span>すべて表示</span>
+                    </button>
+                    <button type="button" class="platform-btn" data-target="youtube">
+                        <span class="platform-badge badge-youtube">YouTube</span>
+                        <span>YouTube Live 運用</span>
+                    </button>
+                    <button type="button" class="platform-btn" data-target="twitch">
+                        <span class="platform-badge badge-twitch">Twitch</span>
+                        <span>Twitch 運用</span>
+                    </button>
+                </div>
+
+                <!-- 目次 -->
+                <div class="toc-box">
+                    <div class="toc-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        目次
+                    </div>
+                    <ul class="toc-list">
+                        <li><a href="#sec1">1. OBS事前設定とシーン作成</a></li>
+                        <li><a href="#sec1-1">└ 1-1. 映像と出力（配信）の設定</a></li>
+                        <li><a href="#sec1-2">└ 1-2. 配信プラットフォーム別・サービス連携設定（重要）</a></li>
+                        <li><a href="#sec1-3">└ 1-3. 6つの基本シーン作成と推奨音声セットアップ</a></li>
+                        <li><a href="#sec2">2. NSS アプリ初期設定</a></li>
+                        <li><a href="#sec2-1">└ 2-1. OBS Connection（OBS連携）</a></li>
+                        <li><a href="#sec2-2">└ 2-2. OBS Startup Hotkey（自動起動）</a></li>
+                        <li><a href="#sec2-3">└ 2-3. Audio Environment（BGM・保存）</a></li>
+                        <li><a href="#sec2-4">└ 2-4. External Integration（外部連携）</a></li>
+                        <li><a href="#sec2-5">└ 2-5. プラットフォーム切替と Twitch 配信・チャット設定</a></li>
+                        <li class="platform-content" data-platform="youtube"><a href="#sec3">3. SS × YouTube ライブ配信：完全運用フロー</a></li>
+                        <li class="platform-content" data-platform="youtube"><a href="#sec3-a">└ 3-A. 予約枠（スケジュール）配信モード</a></li>
+                        <li class="platform-content" data-platform="youtube"><a href="#sec3-b">└ 3-B. 固定キー（即時）配信モード</a></li>
+                        <li class="platform-content" data-platform="twitch"><a href="#sec4">4. SS × Twitch ライブ配信：完全フロー</a></li>
+                    </ul>
+                </div>
+
+                <div class="manual-content">
+
+                    <!-- Section 1 -->
+                    <h2 id="sec1">1. OBS事前設定とシーン作成</h2>
+                    <p>NSSを正しく動作させるために、まずはOBS側の初期設定とシーンの準備を行います。</p>
+
+                    <h3 id="sec1-1">1-1. 映像と出力（配信）の設定</h3>
+                    <p>PCのスペックや配信スタイルに合わせて、OBSの「設定」から以下の項目を調整します。</p>
+
+                    <ul>
+                        <li><strong>映像タブの設定</strong>
+                            <ul>
+                                <li><strong>基本キャンバス解像度 / 出力解像度:</strong> 1920×1080（※4K配信の場合は 3840×2160）</li>
+                                <li><strong>FPS共通値:</strong> 雑談なら 30fps、ゲームや動きの多い配信なら 60fps</li>
+                                <li><em>※ここで設定した「FPS共通値」と「ビットレート」は、後述のNSS設定値としても使用します。</em></li>
+                            </ul>
+                        </li>
+                        <li><strong>出力タブ（配信）の設定</strong><br>
+                            使用しているGPU（NVIDIA / AMD / Intel）に合わせてエンコーダを選択します。以下は NVIDIA NVENC を使用する場合の推奨設定です（他のGPUを使用する場合は、テスト配信を行いながら調整してください）。
+                            <ul>
+                                <li><strong>音声エンコーダ:</strong> AAC を推奨</li>
+                                <li><strong>レート制御:</strong> CBR</li>
+                                <li><strong>ビットレート:</strong> 6000〜12,000 kbps</li>
+                                <li><strong>キーフレーム間隔:</strong> 2s</li>
+                                <li><strong>プリセット:</strong> P4: Medium（中品質） または P5: Slow（高品質） を推奨。高画質狙いならP6〜P7、負荷を下げるならP2〜P3。</li>
+                                <li><strong>チューニング:</strong> 高品質</li>
+                                <li><strong>マルチパスモード:</strong> 2パス（フル解像度）※動きの解析が丁寧になり画質が安定します。</li>
+                                <li><strong>プロファイル:</strong> High</li>
+                                <li><strong>Bフレーム:</strong> 2</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <!-- スクショ設置スペース 1-1 -->
+                    <div class="screenshot-container">
+                        <img src="manual-obs-video-settings.webp" alt="OBS 映像・出力設定画面" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="screenshot-placeholder" style="display:none;">
+                            📷 掲載画像プレースホルダー:
+                            <code>manual-obs-video-settings.webp</code>
+                            <small>（ここにOBSの映像・出力タブ設定画面のスクリーンショットを配置してください）</small>
+                        </div>
+                    </div>
+
+                    <h3 id="sec1-2">1-2. 配信プラットフォーム別・サービス連携設定（重要）</h3>
+                    <p>OBSの「設定」→「配信」タブを開き、利用するサービスに応じた認証設定を行います。</p>
+
+                    <div class="platform-content" data-platform="youtube">
+                        <span class="platform-badge badge-youtube">YouTube Live</span>
+                        <p><strong>YouTube Live を利用する場合:</strong><br>
+                        サービスに「カスタム (RTMP)」等を使用する構成で問題ありません。ストリームURLやキーは、当日の配信枠に合わせて NSS 側から自動で流し込まれるため、OBS側での手動更新は不要です。</p>
+                    </div>
+
+                    <div class="platform-content" data-platform="twitch">
+                        <span class="platform-badge badge-twitch">Twitch</span>
+                        <p><strong>Twitch を利用する場合（カスタム RTMP・NSS 自動制御）:</strong><br>
+                        <strong>OBS側での手動ログイン・アカウント接続は不要です。</strong> ストリームキーおよび RTMP サーバー URL は、NSS 側からカスタム RTMP（<code>rtmp_custom</code>）として OBS へ直接自動送信・同期されます。<br>
+                        <em>※ご注意: 過去に OBS の「設定 → 配信」タブで Twitch アカウント接続（OAuth 連携）を行っていた場合、配信開始時に OBS 内部の古い認証情報が割り込んでストリームキーを上書きする原因となるため、OBS 側の「アカウント切断」ボタンを押してアカウント接続を解除（またはサービスを「カスタム...」に変更）しておくことを推奨します。</em></p>
+                    </div>
+
+                    <h3 id="sec1-3">1-3. 6つの基本シーンの作成と推奨音声セットアップ</h3>
+                    <p>NSSは配信の流れをそのままUIに落とし込んでいるため、OBS側にも以下の役割を持った<strong>6つの専用シーン（空の箱）</strong>を作成し、それぞれに必要な映像ソース（画面キャプチャ、画像、ブラウザ等）と<strong>音声ソース</strong>を追加してください。この6つが揃うと、プラットフォームに応じてNSSと自動で同期されます。</p>
+
+                    <ol>
+                        <li><strong>MAIN_YOUTUBE（YouTube用メイン）:</strong> YouTube Live 選択時に実行される本編。</li>
+                        <li><strong>MAIN_TWITCH（Twitch用メイン）:</strong> Twitch 選択時に実行される本編。</li>
+                        <li><strong>STANDBY（待機）:</strong> 配信開始直後の待機画面。視聴者が集まるまでの時間に使用。</li>
+                        <li><strong>INTRO（導入）:</strong> 配信開始の演出。タイトル表示や開始アニメーションなど。</li>
+                        <li><strong>PAUSE（休憩）:</strong> 本編の休憩中（離席・設定変更・トラブル対応など）に使用。</li>
+                        <li><strong>OUTRO（締め）:</strong> 配信終了前の締め。エンディング画面や挨拶に使用。</li>
+                    </ol>
+                    <p><em>(※ 単一のプラットフォームしか利用しない場合は、該当する MAIN シーンのみ作成すれば問題ありません)</em></p>
+
+                    <div class="summary-card">
+                        <div class="summary-card-title">■ 音声ソースの設定仕様：デスクトップ音声の危険性と推奨手順（重要）</div>
+                        <p>OBSの「デスクトップ音声（PC全体音）」をそのまま有効にして配信を行うと、Discordのプライベートな通話音・通知音や、ブラウザの広告音・エラー音などが予期せずすべて配信に流れてしまう危険性（放送事故のリスク）があります。そのため、NSS運用においてはグローバルの「デスクトップ音声」を無効化し、必要な音だけを個別にキャプチャする設定を強く推奨します。</p>
+                        <ol>
+                            <li><strong>グローバルデスクトップ音声を消去する（推奨）:</strong><br>OBSの「設定」→「音声」を開き、「グローバル音声デバイス」の <strong>「デスクトップ音声」および「デスクトップ音声 2」を「無効」に変更</strong> します。これによりミキサーから不要な全体音が完全に消えます。</li>
+                            <li><strong>BGM・ゲーム音声を「アプリケーション音声キャプチャ」で追加する:</strong><br>NSSの内蔵プレイヤーが再生するBGMやゲーム音声は、各シーンの「ソース」の「＋」ボタンから <strong>「アプリケーション音声キャプチャ (BETA)」</strong> を選択し、対象アプリケーション（NSS等）を個別に指定して登録してください。<br><em>※一部の古いゲームやアンチチート搭載ゲーム等でキャプチャできない例外ケースに限って、デスクトップ音声をご利用ください。</em></li>
+                        </ol>
+                    </div>
+
+                    <h4>■ NSS ミキサースロットの並び順とフェーダーアイコンの仕様</h4>
+                    <p>NSS の STREAM &amp; MIXER スロットには 6系統のオーディオフェーダーが並んでおり、左端は <strong>「MIC（マイク）」</strong>、右端は内蔵プレイヤー同期の <strong>「BGM」</strong> が絶対固定枠として確保されています。中間の SLOT 1 〜 SLOT 4 は、OBSのシーンに合わせて音声ソースが自動割り当て（オートアサイン）されます。</p>
+                    <p>フェーダー上部にある各種アイコンを活用することで、ソースごとの細かな自動化と位置配置が可能です。</p>
+                    <ul>
+                        <li><strong>🔖 ブックマークアイコン（プリセット有効/無効トグル）</strong>
+                            <ul>
+                                <li><strong>点灯 (緑):</strong> シーン切り替え時に、登録された音量・ミュート状態（プリセット）を自動適用します。</li>
+                                <li><strong>消灯 (グレー):</strong> そのシーンへの切り替え時、このソースに対するプリセット適用を無効化し、現状の音量を維持します。</li>
+                                <li><em>※フェーダー領域内で右クリックすると、その瞬間の各音量・ミュート状態をそのシーンの「プリセット」として永続保存できます。<code>MAIN_YOUTUBE</code>と<code>MAIN_TWITCH</code>のプリセットは完全に独立して保存されるため、プラットフォームに応じて最適な音量バランスが自動適用されます。</em></li>
+                            </ul>
+                        </li>
+                        <li><strong>🔓 / 🔒 ロックアイコン（フェーダー位置・ソースの固定）</strong>
+                            <ul>
+                                <li><strong>🔓 アンロック (デフォルト):</strong> OBSから送られてくる音声ソース（アプリケーション音声キャプチャやゲーム音等）を、左側の空きスロットから順に機械的に割り当てます。</li>
+                                <li><strong>🔒 ロック (点灯):</strong> 現在割り当てられているソース名とフェーダーの並び位置を「固定」します。</li>
+                                <li><strong>推奨設定:</strong> <em>「アプリケーション音声キャプチャ」で登録した NSS・ゲーム音・Discord などの各ソースを一度表示させた後、それぞれのロックアイコンを点灯 (🔒) させることで、シーンを変えてもフェーダーの位置が左右にシャッフルされることなく、常に同じ配置で操作できます。</em></li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <!-- スクショ設置スペース 1-2 -->
+                    <div class="screenshot-container">
+                        <img src="manual-obs-6scenes.webp" alt="OBS 6つの基本シーン構造" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="screenshot-placeholder" style="display:none;">
+                            📷 掲載画像プレースホルダー:
+                            <code>manual-obs-6scenes.webp</code>
+                            <small>（ここにOBSのシーン一覧に6つのシーンが並んでいるスクショを配置してください）</small>
+                        </div>
+                    </div>
+
+                    <!-- Section 2 -->
+                    <h2 id="sec2">2. NSS アプリ初期設定</h2>
+                    <p>OBSの準備ができたら、NSSの設定画面およびヘッダーメニューから各種連携設定を行います。</p>
+
+                    <h3 id="sec2-1">2-1. OBS Connection（OBS連携設定）</h3>
+                    <ul>
+                        <li><strong>WebSocket接続情報（サーバーIP / サーバーポート / サーバーパスワード）:</strong><br>
+                            OBSの「ツール」→「WebSocketサーバー設定」→「接続情報を表示」で表示される値をそのままコピー＆ペーストしてください。（※OBS側で自動決定されるため、ユーザーが値を考える必要はありません）
+                        </li>
+                        <li><strong>OBS設定ビットレート / OBS設定FPS共通値:</strong><br>
+                            OBSで設定した「ビットレート」と「FPS共通値」を入力します。NSSはこれを基準に実測値とのズレを計算し、状態表示（ENCODE / RENDER / NETWORK）の判定に使用します。（※NSSからOBSの設定自体を変更するものではありません）
+                        </li>
+                        <li><strong>OBS接続エラーの自己診断とハイライト表示:</strong><br>
+                            OBSが起動しているにもかかわらず WebSocket に接続できない（ルーター再起動等によるサーバーIP変更）場合、NSSがプロセスを自動検出してアラートボタンを表示します。クリックすると本設定画面のサーバーIP欄がハイライト点滅しますので、最新のIPアドレスと照合・修正してください。
+                        </li>
+                    </ul>
+
+                    <!-- スクショ設置スペース 2-1 -->
+                    <div class="screenshot-container">
+                        <img src="manual-nss-obs-connection.webp" alt="NSS OBS Connection 設定" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="screenshot-placeholder" style="display:none;">
+                            📷 掲載画像プレースホルダー:
+                            <code>manual-nss-obs-connection.webp</code>
+                            <small>（ここにNSS設定モーダルのOBS Connection設定項目のスクショを配置してください）</small>
+                        </div>
+                    </div>
+
+                    <h3 id="sec2-2">2-2. OBS Startup Hotkey（OBS自動起動設定）</h3>
+                    <p>NSSからOBSを起動するためのホットキーを設定します。</p>
+                    <ol>
+                        <li><strong>ショートカットの作成:</strong> Windowsの「すべてのアプリ」からOBS Studioをデスクトップ等へドラッグ＆ドロップし、ショートカットを作成します。</li>
+                        <li><strong>キーの登録:</strong> 作成したショートカットを右クリックして「プロパティ」を開き、「ショートカットキー」欄で任意のキー（例：Ctrl+Alt+Oなど）を実際に押して適用します。</li>
+                        <li><strong>NSSへの登録:</strong> NSS側の設定画面で、プロパティで登録したのと<strong>全く同じキー</strong>を登録します。（※誤爆を防ぐため、修飾キー「Ctrl/Alt/Shift/Win」はクリックで選択し、最後の「MAIN KEY」のみキーボードを押して入力してください）</li>
+                    </ol>
+
+                    <!-- スクショ設置スペース 2-2 -->
+                    <div class="screenshot-container">
+                        <img src="manual-nss-startup-hotkey.webp" alt="NSS Hotkey設定" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="screenshot-placeholder" style="display:none;">
+                            📷 掲載画像プレースホルダー:
+                            <code>manual-nss-startup-hotkey.webp</code>
+                            <small>（ここにNSSのStartup Hotkey設定部とプロパティ画面のスクショを配置してください）</small>
+                        </div>
+                    </div>
+
+                    <h3 id="sec2-3">2-3. Audio Environment（BGM・データ保存設定）</h3>
+                    <ul>
+                        <li><strong>BGM Root Directory:</strong> 配信で使うBGMをまとめた大元のフォルダを指定します。フォルダ内に「MAIN / STANDBY / INTRO / PAUSE / OUTRO」といったサブフォルダを作って曲を分ける運用か、NSSのPlayerスロットでプレイリストを作成する運用のどちらでも対応可能です。（※曲はNeura Music Archive等をご利用ください）</li>
+                        <li><strong>Detected Albums:</strong> BGM Root Directory内のサブフォルダを自動認識して表示します（操作不要）。</li>
+                        <li><strong>Track Metadata Storage:</strong> NSSが自動生成するプレイリストやBGMのメタデータ（<code>track.json</code>）の保存場所です。アプリとデータを完全に削除したい場合のみ、このフォルダを手動で削除してください。</li>
+                    </ul>
+
+                    <!-- スクショ設置スペース 2-3 -->
+                    <div class="screenshot-container">
+                        <img src="manual-nss-audio-environment.webp" alt="NSS Audio Environment 設定" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="screenshot-placeholder" style="display:none;">
+                            📷 掲載画像プレースホルダー:
+                            <code>manual-nss-audio-environment.webp</code>
+                            <small>（ここにNSSのAudio Environment設定部スクショを配置してください）</small>
+                        </div>
+                    </div>
+
+                    <h3 id="sec2-4">2-4. External Integration（外部連携）</h3>
+                    <div class="platform-content" data-platform="youtube">
+                        <ul>
+                            <li><strong>YouTube Studio URL:</strong> YouTube StudioのライブダッシュボードのURLを入力しておくと、NSSヘッダーのアイコンからワンクリックでブラウザが開けるようになります。</li>
+                            <li><strong>YouTube Studio のリンクは、既定ブラウザの現在ログインしている Google アカウントで開かれます。</strong> 複数アカウントを利用している場合、Studio 権限のあるアカウントでログインしていないと「権限がありません」と表示されます。</li>
+                        </ul>
+                    </div>
+
+                    <h3 id="sec2-5">2-5. プラットフォーム切替スイッチと Twitch チャット＆配信設定</h3>
+                    <ul>
+                        <li><strong>ヘッダー切替スイッチ（YouTube / Twitch）:</strong><br>
+                            アプリ右上のヘッダーメニュー（YouTube Studioアイコン左側）のセグメントスイッチにて、利用する配信プラットフォームを選択できます。切り替えると、画面右下の STREAM PROFILE 領域およびチャット監視機能が対象プラットフォーム専用モードにリアルタイムで切り替わります。<strong>さらにOBSの出力シーンが現在MAINにある場合、自動的に対応する「MAIN_YOUTUBE」または「MAIN_TWITCH」シーンへ即座に自動遷移します。</strong>
+                        </li>
+                        <li class="platform-content" data-platform="twitch"><strong>Twitch 配信・チャット設定パネル（TwitchProfilePanel）:</strong>
+                            <ul>
+                                <li>ヘッダーを「Twitch」に切り替えると、右下の領域が <strong>Twitch 配信セッション管理パネル</strong> に変化します。</li>
+                                <li><strong>TWITCH ACCOUNT / STREAM URL:</strong> ご自身の Twitch チャンネル名または配信ページ URL（例: <code>https://www.twitch.tv/neura_stream</code>）を入力します。URLをコピペした場合でも自動で英数字のアカウント名（<code>neura_stream</code>）が抽出されます。</li>
+                                <li><strong>STREAM KEY:</strong> Twitch クリエイターダッシュボードで取得したストリームキー（例: <code>live_xxxxxxxxxxxx</code>）を入力します。目アイコンで非表示表示を切り替えられます。</li>
+                                <li><strong>【詳細設定】RTMP SERVER URL:</strong> 折りたたみ（アコーディオン）内に配置されています。通常の配信では<strong>空欄のままでOK</strong>です（自動で標準サーバー <code>rtmp://live.twitch.tv/app/</code> が使用されます）。</li>
+                                <li><strong>SAVE CONFIG ボタン:</strong> 設定を入力して「SAVE CONFIG」を押すとデータが保存され、公式IRCへ自動接続されます。アプリ下部「CHAT」スロットへ Twitch コメントが直接流れるようになります。<br>
+                                <em>※Twitchモード時、チャットのOBSオーバーレイ（カスタムHTML注入）機能は非対応モードとなります。コメントの配信画面オーバーレイには、OBS標準のチャットソース等を使用してください。</em></li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <!-- Section 3 -->
+                    <div class="platform-content" data-platform="youtube">
+                        <h2 id="sec3">3. SS × YouTube ライブ配信：完全運用フロー</h2>
+                        <p>NSS では、YouTube Studio で個別に枠を作る <strong>「A. 予約枠（スケジュール）配信モード」</strong> と、使い回しの固定ストリームキーですぐに配信を開始できる <strong>「B. 固定キー（即時）配信モード」</strong> の両方に完全対応しています。</p>
+
+                        <!-- 3-A. 予約枠配信モード -->
+                        <h3 id="sec3-a">3-A. 予約枠（スケジュール）配信モード</h3>
+                        <p>事前に日時やタイトルを決めて予約枠を立てる、従来のスタンダードな運用方法です。</p>
+
+                        <div class="summary-card">
+                            <div class="summary-card-title">💡 予約枠配信の流れ（超要点まとめ）</div>
+                            <ul>
+                                <li><strong>【枠設定】</strong> YouTube Studioで枠を作る → NSSに ストリームキー / ストリームURL / 動画リンク を登録 → NSSに枠が保存される（OBS起動不要）</li>
+                                <li><strong>【当日配信】</strong> NSS起動 → Launch OBS → OBS起動 → YouTube Studioで使用枠を開く → NSSで枠を選ぶ(youtube studioと同一のものを選択) → OBSに設定 → NSSでStart Streaming → YouTube Studioで配信開始</li>
+                                <li><strong>【終了】</strong> YouTube Studioで終了（またはNSSでStop Streaming） → YouTube Studio終了</li>
+                            </ul>
+                        </div>
+
+                        <h4>フェーズ①：枠設定（配信前日〜当日）</h4>
+                        <ol>
+                            <li><strong>YouTube Studioで枠を作成:</strong> 右上の「作成」→「ライブ配信開始」から「ライブ配信スケジュール設定」を押し、タイトル・サムネイル・公開日時などを入力して枠を作成します。</li>
+                            <li><strong>ストリームキー / RTMP URLの取得とNSSへの登録:</strong> YouTube Studioのプレビュー画面にある「エンコーダ使用方法の詳細」から ストリームキー と ストリームURL（通常は <code>rtmp://a.rtmp.youtube.com/live2</code>）をコピーし、NSSの追加フォーム（「＋ 追加」ボタン）へ貼り付けます。</li>
+                            <li><strong>動画リンクの取得とメタデータ自動取得:</strong> YouTube Studio画面右上の「共有」から動画リンクをコピーし、NSSの 動画リンク に貼り付けます。「情報を取得」ボタンを押すと、配信タイトル・予定開始時刻・サムネイルが自動取得されます。</li>
+                            <li><strong>プロファイルの保存:</strong> 「SAVE PROFILE」を押すと、プルダウンに枠が追加・永続保存されます。この作業中はOBSを起動する必要はありません。</li>
+                            <li><strong>複数枠の登録:</strong> 同時にいくつもの枠を登録することができます。配信当日プルダウンかから使用枠を選択してください。</li>
+                        </ol>
+
+                        <!-- スクショ設置スペース 3-1 -->
+                        <div class="screenshot-container">
+                            <img src="manual-youtube-stream-key.webp" alt="YouTube Studio 配信枠作成とキー取得" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div class="screenshot-placeholder" style="display:none;">
+                                📷 掲載画像プレースホルダー:
+                                <code>manual-youtube-stream-key.webp</code>
+                                <small>（ここにYouTube Studioのキー取得画面およびNSSプロファイル登録画面のスクショを配置してください）</small>
+                            </div>
+                        </div>
+
+                        <h4>フェーズ②：当日の配信開始</h4>
+                        <ol>
+                            <li><strong>アプリの起動と接続:</strong> NSSを起動し、「LAUNCH OBS」または「CONNECT」を押してOBSとの接続を待機状態にします。その後、OBSを起動します（最小化でOK）。</li>
+                            <li><strong>今日使う枠の選択と同期:</strong> YouTube Studioを開き、今日使う枠の画面を出しておきます。NSSのプルダウンから該当の枠を選択し、<strong>「OBSに設定」</strong>を押します（これでOBSにキーとURLが同期されます）。<br>
+                            <em>※「OBSに設定」を押すと同期成功時に `SYNC COMPLETED` 表示となり、3秒後に通常のボタン状態へ復帰します。設定を変更した場合やOBSを再起動した際など、何度でも再同期が可能です。</em></li>
+                            <li><strong>ストリーミング開始:</strong> NSSの「STREAM START」を押すと、OBSからYouTubeへ映像送信が始まります。</li>
+                            <li><strong>本配信の開始:</strong> 約5秒後、YouTube Studioのプレビューに映像が届いたら、YouTube Studio側の「ライブ配信を開始」を押します。これで世界へ配信がスタートします。</li>
+                        </ol>
+
+                        <!-- スクショ設置スペース 3-2 -->
+                        <div class="screenshot-container">
+                            <img src="manual-nss-stream-start.webp" alt="NSS 配信開始操作" class="screenshot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div class="screenshot-placeholder" style="display:none;">
+                                📷 掲載画像プレースホルダー:
+                                <code>manual-nss-stream-start.webp</code>
+                                <small>（ここにNSSのSTREAM START操作時のスクリーンショットを配置してください）</small>
+                            </div>
+                        </div>
+
+                        <h4>フェーズ③：配信終了</h4>
+                        <ol>
+                            <li>NSSの「STREAM STOP」を押します。</li>
+                            <li>「使用済みのこの配信枠プロファイルを削除する」か聞かれるので、チェックを入れて「OK」を押します（チェックを外せば履歴として残ります）。</li>
+                            <li>最後に、YouTube Studioの「ライブ配信を終了」を押して枠を閉じます。</li>
+                        </ol>
+
+                        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 48px 0;">
+
+                        <!-- 3-B. 固定キー即時配信モード -->
+                        <h3 id="sec3-b">3-B. 固定キー（即時）配信モード</h3>
+                        <p>予約枠を作らず、YouTube Studioの「今すぐ配信」等で取得できるチャンネル固定のストリームキーを使用して、思い立ったらすぐに配信を始められるモードです。</p>
+
+                        <div class="summary-card">
+                            <div class="summary-card-title">💡 即時配信の流れ（超要点まとめ）</div>
+                            <ul>
+                                <li><strong>【事前準備】</strong> 「⚡ 即時」ボタン → チャンネルURLと固定ストリームキーを保存</li>
+                                <li><strong>【配信当日】</strong> 「⚡ 即時」ボタンで呼び出し → 「OBSに設定」 → 「STREAM START」 → Studioで開始</li>
+                                <li><strong>【自動接続】</strong> 配信開始から約10秒後、自動でライブ動画IDを検出してチャットに自動接続！</li>
+                            </ul>
+                        </div>
+
+                        <h4>フェーズ①：固定即時プロファイルの登録（初回のみ）</h4>
+                        <ol>
+                            <li><strong>「⚡ 即時」ボタンを押す:</strong> STREAM PROFILE 領域にある <strong>「⚡ 即時」</strong> ボタンをクリックします。未登録の場合は、自動的に即時配信専用の登録画面が開きます。</li>
+                            <li><strong>チャンネル URL とストリームキーの入力:</strong>
+                                <ul>
+                                    <li><strong>チャンネル URL / ハンドル名:</strong> ご自身の YouTube チャンネルの URL（例: <code>https://www.youtube.com/@neura_stream</code> または <code>@neura_stream</code>）を入力します。</li>
+                                    <li><strong>ストリームキー:</strong> YouTube Studio からコピーした固定ストリームキーを入力します。</li>
+                                    <li><strong>配信タイトル:</strong> 識別しやすい名称（例: <code>【固定】YouTube 即時配信</code>）を入力します。</li>
+                                </ul>
+                            </li>
+                            <li><strong>プロファイルの保存:</strong> 「SAVE PROFILE」を押すと固定枠が保存されます。以降は <strong>「⚡ 即時」ボタンを押すだけで、いつでもワンタッチでこの固定枠を選択</strong> できます。</li>
+                        </ol>
+
+                        <h4>フェーズ②：即時配信の開始とチャット自動接続</h4>
+                        <ol>
+                            <li><strong>「⚡ 即時」で枠を呼び出して「OBSに設定」を押す:</strong> OBSが起動している状態で、「⚡ 即時」ボタンで固定枠を選択し、「OBSに設定」ボタンを押してストリームキーを同期します。</li>
+                            <li><strong>「STREAM START」で配信開始:</strong> NSSの「STREAM START」を押すとOBSからデータ送信が始まり、YouTube Studioの「ライブ配信を開始」を押して公開を開始します。</li>
+                            <li><strong>動画ID自動検出とチャット自動接続（10秒ディレイ）:</strong>
+                                <ul>
+                                    <li>公開配信が開始されると、<strong>約10秒後に NSS が裏側でチャンネルURL (<code>/live</code>) を巡回し、自動的に現在配信中のライブ動画ID（Video ID）を検出</strong>します。</li>
+                                    <li>検出が成功するとトースト通知 <strong>「CHAT AUTOMATICALLY CONNECTED」</strong> が表示され、アプリの CHAT スロットおよび OBS のチャットオーバーレイが自動で新動画のチャットへ接続されます。</li>
+                                    <li>取得された動画リンクは VIEWER URL 欄に反映され、クリックして確認することが可能です。</li>
+                                </ul>
+                            </li>
+                        </ol>
+
+                        <div class="summary-card" style="border-left-color: var(--accent-cyan);">
+                            <div class="summary-card-title" style="color: var(--accent-cyan);">■ 「✏️ 変更 / 貼付」ボタンによる手動リンク更新（セーフティネット機能）</div>
+                            <p>限定公開（Unlisted）や非公開でのテスト配信時、あるいは YouTube 側の反映遅延で自動検出が間に合わなかった場合のために、<strong>配信中であっても手動で動画リンクを適用・再接続できるセーフティネット機能</strong>を備えています。</p>
+                            <ol>
+                                <li><strong>VIEWER URL 欄の「✏️ 変更 / 貼付」ボタンを押す:</strong> 入力フォームが開きます。</li>
+                                <li><strong>YouTube Studio の共有リンクを貼り付けて「保存」を押す:</strong> YouTube Studio の「共有」からコピーした動画URL（例: <code>https://www.youtube.com/watch?v=XXXXXXXXXXX</code>）を貼り付けて「保存」を押します。</li>
+                                <li><strong>自動追従と即時反映:</strong> 手動でリンクを保存した瞬間、自動検出ループはストップし、<strong>配信やOBSの映像を停止することなく、チャットビューワーとOBSオーバーレイが入力された動画IDへ即座に接続されます。</strong></li>
+                            </ol>
+                        </div>
+
+                        <h4>フェーズ③：即時配信の終了と自動クリーンアップ</h4>
+                        <ol>
+                            <li><strong>「STREAM STOP」を押す:</strong> 配信停止ダイアログには、「プロファイル削除」のチェックボックスは自動で非表示になります（固定キープロファイルは次回も使い回すため削除されません）。</li>
+                            <li><strong>動画リンクとオーバーレイの自動クリア:</strong> 「OK」を押すと配信が終了し、<strong>自動検出または手動で登録されていた使い捨ての動画リンク（VIEWER URL）のみが空（リセット）</strong>になります。また、OBS上にインジェクションされていたチャットオーバーレイソース（<code>NMA_Chat_Overlay</code>）も自動的に削除・クリーンアップされ、次回の配信に向けてクリーンな状態に復帰します。</li>
+                        </ol>
+                    </div>
+
+                    <!-- Section 4 -->
+                    <div class="platform-content" data-platform="twitch">
+                        <h2 id="sec4">4. SS × Twitch ライブ配信：完全フロー</h2>
+                        <p>Twitch を利用する場合の配信ワークフローです。Twitch では「番組枠（URL）がチャンネル固定」であるため、配信ごとの個別枠作成や予約URLの登録作業は一切不要です。また、<strong>YouTube のような「ブラウザ上での配信開始ボタンの2段階押し」がなく、NSS からのワンアクションで即オンエアになる</strong> のが大きな特徴です。</p>
+
+                        <div class="summary-card">
+                            <div class="summary-card-title">💡 Twitch 配信の流れ（超要点まとめ）</div>
+                            <ul>
+                                <li><strong>【事前準備】</strong> NSS のヘッダーで <strong>「Twitch」</strong> を選択 → 管理パネルで <strong>アカウント名/URL（コピペ自動抽出対応）</strong> と <strong>ストリームキー</strong> を入力して「SAVE CONFIG」</li>
+                                <li><strong>【当日配信】</strong> NSS起動 → OBS起動 → NSSで <strong>「OBSに設定」</strong> を押す（キーとカスタムRTMPが自動設定される） → <strong>「STREAM START」</strong> を押す（<strong>即座にTwitch上でライブオンエア開始！</strong>）</li>
+                                <li><strong>【終了】</strong> NSSの <strong>「STREAM STOP」</strong> を押す（即座にTwitch配信が終了・オフラインになります）</li>
+                            </ul>
+                        </div>
+
+                        <h3>フェーズ①：初回準備（チャット接続とストリームキー設定）</h3>
+                        <ol>
+                            <li><strong>NSS アプリの Twitch モード切り替え:</strong><br>
+                                NSS 右上のヘッダーにある切替スイッチから <strong>「Twitch」</strong> を選択します。
+                            </li>
+                            <li><strong>アカウント情報とストリームキーの登録:</strong><br>
+                                画面右下パネルの「TWITCH ACCOUNT / STREAM URL」にご自身の Twitch チャンネル名または配信ページ URL（例: <code>https://www.twitch.tv/neura_stream</code>）を入力します（自動的にアカウント名が抽出されます）。<br>
+                                次に「STREAM KEY」欄に、Twitch クリエイターダッシュボードから取得したストリームキー（例: <code>live_xxxxxxxxxxxx</code>）を入力します。<br>
+                                入力後 <strong>「SAVE CONFIG」</strong> を押すと、設定が安全に保存されパブリックチャット（IRC）へ自動接続されます。<br>
+                                <em>※配信タイトルやゲームカテゴリーの編集は、パネル内の「Dashboard」リンクから Twitch クリエイターダッシュボード（ブラウザ）を開いて事前に設定してください。</em>
+                            </li>
+                        </ol>
+
+                        <h3>フェーズ②：当日の配信開始（ワンタッチ・オンエア）</h3>
+                        <ol>
+                            <li><strong>アプリとOBSの起動:</strong><br>
+                                NSSを起動し、OBS Studio を立ち上げます（未接続時は「LAUNCH OBS」または「CONNECT」を押します）。
+                            </li>
+                            <li><strong>OBSサービス設定の同期:</strong><br>
+                                NSS 右下の <strong>「OBSに設定」</strong> ボタンを押します。<br>
+                                <em>※これにより NSS から OBS に対してカスタム RTMP 設定（<code>server: rtmp://live.twitch.tv/app/</code>、<code>key: ストリームキー</code>）が直接自動適用されます。ボタンは `SYNC COMPLETED` 表示後、3秒で元の状態に復帰するため、いつでも再同期が可能です。</em>
+                            </li>
+                            <li><strong>本配信の開始（即時オンエア）:</strong><br>
+                                NSS の <strong>「STREAM START」</strong> ボタンを押します。<br>
+                                <div class="warning-box">
+                                    <strong>⚠️ ご注意:</strong> YouTube のように「まずは裏で映像を送り、ブラウザ画面で開始を押す」というステップはありません。<strong>ボタンを押した数秒後には、Twitch 上で自動的にオンエアとなり全世界への公開がスタートします。</strong>
+                                </div>
+                            </li>
+                        </ol>
+
+                        <h3>フェーズ③：配信終了</h3>
+                        <ol>
+                            <li><strong>NSS からストリーミング停止:</strong><br>
+                                NSS の <strong>「STREAM STOP」</strong> ボタンを押します。
+                            </li>
+                            <li><strong>配信完了確認:</strong><br>
+                                配信停止確認ダイアログが表示されるので「OK」を押します（Twitch モード時は枠削除の概念がないため、プロファイル削除チェックボックスは自動的に非表示となります）。<br>
+                                OBS からの映像送信が停止し、Twitch 側でも自動的に「オフライン」へと切り替わります（配信録画がVODとしてチャンネルに自動保存されます）。
+                            </li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo">Neura Stream Switcher</div>
+                <p class="footer-copy">© 2026 NEURA Project / Powered by Tomato Works.</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">トップページ</a>
+                <a href="manual.html">運用マニュアル</a>
+                <a href="privacy.html">プライバシーポリシー</a>
+                <a href="https://neura-music.com/" target="_blank" rel="noopener">NEURA MusicArchive</a>
+                <a href="mailto:neura.jp.project@gmail.com">お問い合わせ・不具合報告</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('.platform-btn');
+            const contents = document.querySelectorAll('.platform-content');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-target');
+
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    contents.forEach(el => {
+                        const platform = el.getAttribute('data-platform');
+                        if (target === 'all' || platform === target) {
+                            el.classList.remove('platform-hidden');
+                        } else {
+                            el.classList.add('platform-hidden');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
