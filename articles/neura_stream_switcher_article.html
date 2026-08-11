@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+
+<head>
+  <link rel="canonical" href="https://neura-music.com/articles/neura_stream_switcher_article">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Neura Stream Switcher 紹介＆取扱ガイド | ライブ配信のBGM・シーン・チャットを1画面で完全統制</title>
+
+  <meta name="description" content="OBS連携、マルチプラットフォーム（YouTube / Twitch）対応、WASAPI直結BGM再生、ラグゼロチャット受信を1画面で完結させるライブ配信専用コントロールアプリ「Neura Stream Switcher」の完全ガイド。">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Noto Sans JP', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-feature-settings: "palt";
+    }
+
+    /* スクロールバーのカスタマイズ（モノトーン調） */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: #181818;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ffffff;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #27272a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e4e4e7;
+      border-radius: 3px;
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4d4d8;
+    }
+  </style>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://neura-music.com/articles/neura_stream_switcher_article"
+  },
+  "headline": "Neura Stream Switcher 紹介＆取扱ガイド | ライブ配信のBGM・シーン・チャットを1画面で完全統制",
+  "description": "OBS連携、マルチプラットフォーム（YouTube / Twitch）対応、WASAPI直結BGM再生、ラグゼロチャット受信を1画面で完結させるライブ配信専用コントロールアプリ「Neura Stream Switcher」の完全ガイド。",
+  "image": "https://neura-music.com/assets/og-image-seo.jpg",
+  "author": {
+    "@type": "Organization",
+    "name": "Neura Music Archive",
+    "url": "https://neura-music.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Neura Music Archive",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://neura-music.com/assets/logo.png"
+    }
+  },
+  "datePublished": "2026-08-11T06:38:34.246Z",
+  "dateModified": "2026-08-11T06:38:34.246Z"
+}
+  </script>
+</head>
+
+<body class="bg-white dark:bg-[#181818] text-slate-800 dark:text-zinc-200 font-sans antialiased selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200 h-screen overflow-hidden flex flex-col">
+
+<!-- NMA-TIMELINE-START -->
+<style>
+  .nma-tooltip { opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .group:hover .nma-tooltip { opacity: 1; }
+</style>
+<nav class="fixed left-4 md:left-6 xl:left-8 top-1/2 -translate-y-1/2 flex flex-col items-center space-y-3 z-50 hidden lg:flex bg-white/80 dark:bg-[#1e1e1e]/80 backdrop-blur-md shadow-lg border border-slate-200 dark:border-zinc-800 rounded-full py-4 px-2">
+  <div class="flex items-center justify-center w-6 h-6">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/30"></div>
+  </div>
+  <div class="flex items-center justify-center w-6 h-6">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/30"></div>
+  </div>
+  <div class="flex items-center justify-center w-6 h-6">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/30"></div>
+  </div>
+  <div class="flex items-center justify-center w-6 h-6">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/30"></div>
+  </div>
+  <div class="group relative flex items-center justify-center w-6 h-6">
+    <div class="w-2 h-2 rounded-full bg-[#5D9CC4] ring-4 ring-[#5D9CC4]/20"></div>
+    <span class="nma-tooltip absolute left-8 px-2.5 py-1.5 bg-slate-800 dark:bg-zinc-100 text-white dark:text-slate-900 text-xs rounded whitespace-nowrap shadow-lg font-bold">
+      Neura Stream Switcher 紹介＆取扱ガイド | ライブ配信のBGM・シーン・チャットを1画面で完全統制
+    </span>
+  </div>
+  <a href="./multilingual-seo" class="group relative flex items-center justify-center w-6 h-6 cursor-pointer">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700 transition-all group-hover:bg-slate-400 dark:group-hover:bg-zinc-500 group-hover:scale-150"></div>
+    <span class="nma-tooltip absolute left-8 px-2.5 py-1.5 bg-slate-800 dark:bg-zinc-100 text-white dark:text-slate-900 text-xs rounded whitespace-nowrap shadow-lg">
+      トップページだけ翻訳してサチコにサイトを乗っ取られた話
+    </span>
+  </a>
+  <a href="./thambnail-gen" class="group relative flex items-center justify-center w-6 h-6 cursor-pointer">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700 transition-all group-hover:bg-slate-400 dark:group-hover:bg-zinc-500 group-hover:scale-150"></div>
+    <span class="nma-tooltip absolute left-8 px-2.5 py-1.5 bg-slate-800 dark:bg-zinc-100 text-white dark:text-slate-900 text-xs rounded whitespace-nowrap shadow-lg">
+      サムネ＆画像変換ジェネレーター 紹介＆取扱ガイド | クロップ・フォーマット変換・フィルター機能をブラウザで
+    </span>
+  </a>
+  <a href="./spaとmpafinal" class="group relative flex items-center justify-center w-6 h-6 cursor-pointer">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700 transition-all group-hover:bg-slate-400 dark:group-hover:bg-zinc-500 group-hover:scale-150"></div>
+    <span class="nma-tooltip absolute left-8 px-2.5 py-1.5 bg-slate-800 dark:bg-zinc-100 text-white dark:text-slate-900 text-xs rounded whitespace-nowrap shadow-lg">
+      年間1,600円の音楽サイトがSEO泥沼から生還した話
+    </span>
+  </a>
+  <a href="./spaとmpa3" class="group relative flex items-center justify-center w-6 h-6 cursor-pointer">
+    <div class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-zinc-700 transition-all group-hover:bg-slate-400 dark:group-hover:bg-zinc-500 group-hover:scale-150"></div>
+    <span class="nma-tooltip absolute left-8 px-2.5 py-1.5 bg-slate-800 dark:bg-zinc-100 text-white dark:text-slate-900 text-xs rounded whitespace-nowrap shadow-lg">
+      【SPA×MPA】完璧だと思ったMPAに、まさかの「基本タグ抜け」。無言のサチコと、世話焼きなBing先生
+    </span>
+  </a>
+</nav>
+<!-- NMA-TIMELINE-END -->
+
+
+<!-- NMA-HEADER-START -->
+<header class="flex-shrink-0 z-50 bg-white dark:bg-[#242424] flex flex-col shadow-sm">
+    <div class="border-b dark:border-gray-800 px-4 py-2 flex justify-between items-center text-sm h-10">
+      <div class="flex items-center">
+        <h1 class="flex items-center">
+          <a href="/" class="hover:opacity-80 transition-opacity flex items-center">
+            <img src="/assets/logo.png" alt="Neura Music Archive" class="h-6 w-auto dark:hidden">
+            <img src="/assets/logowhite.png" alt="Neura Music Archive" class="h-6 w-auto hidden dark:block">
+          </a>
+        </h1>
+      </div>
+
+      <div class="flex items-center space-x-3 md:space-x-7">
+        <div class="flex items-center space-x-3 text-xs font-bold tracking-wider">
+          <a href="/apps/nss/"
+            class="bg-gray-50 dark:bg-[#1e1e1e] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700 rounded-full px-4 py-1 shadow-sm hover:bg-gray-100 dark:hover:bg-[#2a2a2a] hover:text-gray-900 dark:hover:text-gray-100 transition-colors">APP</a>
+          <a href="/articles/"
+            class="bg-gray-50 dark:bg-[#1e1e1e] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700 rounded-full px-4 py-1 shadow-sm hover:bg-gray-100 dark:hover:bg-[#2a2a2a] hover:text-gray-900 dark:hover:text-gray-100 transition-colors">BLOG</a>
+          <a href="/albums/"
+            class="hidden md:block bg-gray-50 dark:bg-[#1e1e1e] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700 rounded-full px-4 py-1 shadow-sm hover:bg-gray-100 dark:hover:bg-[#2a2a2a] hover:text-gray-900 dark:hover:text-gray-100 transition-colors">ALBUM</a>
+        </div>
+
+        <div class="relative inline-block">
+          <select id="generator-selector" onchange="if(this.value) window.location.href=this.value"
+            class="text-xs bg-gray-50 dark:bg-[#1e1e1e] text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-700 rounded-full pl-3 pr-8 py-1 appearance-none cursor-pointer focus:outline-none focus:border-gray-500 dark:focus:border-gray-400 font-medium tracking-wider shadow-sm transition-colors">
+            <option value="" disabled selected>Generatorを選択</option>
+            <option value="/tools/">ツール一覧</option>
+            <option value="/tools/clock-generator">CLOCK GEN</option>
+            <option value="/tools/ranking-generator">BEST10 GEN</option>
+            <option value="/tools/overlay/">OVERLAY GEN</option>
+            <option value="/tools/neura_timer_generator">TIMER GEN</option>
+            <option value="/tools/thumbnail-gen">THUMBNAIL GEN</option>
+          </select>
+          <div
+            class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-gray-400 dark:text-gray-500">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-x-4 text-gray-500 dark:text-gray-400 text-sm">
+          <a href="/about/" onclick="openModal('privacy'); return false;"
+            class="hover:text-gray-900 dark:hover:text-gray-100 transition">プライバシーポリシー</a>
+          <a href="/about/" onclick="openModal('about'); return false;"
+            class="hover:text-gray-900 dark:hover:text-gray-100 transition">このサイトについて</a>
+        </div>
+      </div>
+
+      <button class="md:hidden text-gray-500 dark:text-gray-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <details class="group bg-gray-50 dark:bg-[#1e1e1e] border-b dark:border-gray-800">
+      <summary
+        class="list-none flex items-center justify-center cursor-pointer py-1.5 text-center text-xs md:text-sm text-gray-600 dark:text-gray-400 tracking-widest hover:bg-gray-100 dark:hover:bg-[#252525] transition-colors focus:outline-none">
+        <span class="font-semibold text-gray-800 dark:text-gray-200">AI生成BGM</span> / 商用利用可 / クレジット表記不要 / 全曲無料DL可 /
+        OBS・配信向けツール
+        <span class="text-[10px] opacity-50 ml-1">▼</span>
+      </summary>
+      <div
+        class="px-4 py-4 text-left max-w-4xl mx-auto border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1c1c1c] text-gray-700 dark:text-gray-300 cursor-default">
+        <h3 class="font-bold text-gray-900 dark:text-gray-100 mb-2">Neura Music Archiveについて</h3>
+        <p class="leading-relaxed text-sm">
+          当サイトは、動画クリエイターやライブ配信者のために開発された、完全無料で商用利用可能な「オリジナルAI生成BGM」と「ブラウザ完結型OBS配信ツール」の総合ポータルサイトです。全800曲以上の楽曲は、すべて当プロジェクト独自の生成AIパイプラインを用いて作成されたオリジナル音源であり、クレジット表記や利用報告なしで安全にご利用いただけます。また、配信画面を彩るOBSツール群は、セキュリティと低負荷を最優先に設計。すべての処理がブラウザ（ユーザーのローカル環境）で完結するため、機密情報を含む素材を扱う際も安心です。クリエイターの皆様が、煩雑な準備作業から解放され、本来の「制作」と「配信」に集中できる環境をサポートします。
+        </p>
+      </div>
+    </details>
+
+  </header>
+<!-- NMA-HEADER-END -->
+
+
+  <div class="flex-1 overflow-y-auto w-full relative flex flex-col">
+
+    <header class="border-b border-slate-100 dark:border-zinc-900 sticky top-0 bg-white/80 dark:bg-black/80 backdrop-blur-md z-40">
+      <div class="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
+        <span class="font-bold text-sm tracking-wide text-slate-800 dark:text-white">Neura Stream Switcher</span>
+        <span class="text-[10px] font-mono text-slate-400 dark:text-zinc-600 tracking-wider">USER MANUAL</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl mx-auto px-6 py-10 md:py-16 w-full space-y-12 md:space-y-16">
+
+      <article class="space-y-8">
+        <header class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold text-slate-600 dark:text-zinc-400 tracking-wider uppercase">
+              DESKTOP APP GUIDE
+            </span>
+            <span class="text-xs text-slate-400 dark:text-zinc-500 font-mono">Ver 3.2.0</span>
+          </div>
+          
+          <h1 class="text-2xl md:text-3.5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+            BGM・ミキサー・チャット・枠管理を1画面に一元化。<br>OBS超連携コントロールアプリ「Neura Stream Switcher」紹介＆取扱ガイド
+          </h1>
+
+          <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-zinc-400 pt-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 dark:bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-white font-mono">N</span>
+              <span>Neura Stream Team</span>
+            </div>
+            <span>•</span>
+            <span>読了時間: 約5分</span>
+          </div>
+        </header>
+
+        <!-- リード文 -->
+        <section class="text-slate-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed space-y-4">
+          <p>
+            配信中にBGMの切り替えや音量調整でもたついたり、YouTubeとTwitchで複雑な画面設定に振り回されたり、枠立てやチャット管理の手間に煩わされたりしていませんか？
+          </p>
+          <p>
+            <strong>「Neura Stream Switcher（NSS）」</strong>は、OBS Studioと高度に連携し、ライブ配信に必要な操作（シーン切り替え・BGM再生・オーディオミキサー・枠管理・チャット表示）を単一のスマートな画面に統合する配信者専用デスクトップコントロールアプリです。<br>
+            サブモニター（特に縦置き画面）に最適化されたフレームレスUIと確実な自動化ロジックにより、配信中のトラブルや誤操作を物理的にゼロへと近づけます。
+          </p>
+        </section>
+
+        <!-- LP誘導バナー -->
+        <div class="p-6 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl text-center space-y-3 shadow-sm">
+          <h3 class="text-base md:text-lg font-bold text-slate-900 dark:text-white">アプリのダウンロード・詳細情報</h3>
+          <p class="text-xs md:text-sm text-slate-600 dark:text-zinc-400">最新バージョンのダウンロードや機能の完全な一覧は、公式製品ページをご覧ください。</p>
+          <div class="pt-1">
+            <a href="https://neura-music.com/apps/nss/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 rounded-xl shadow-md hover:shadow-lg transition-all w-full sm:w-auto">
+              <span>詳細なアプリページ（LP）はこちら</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- アプリスクリーンショット（メインUI） -->
+        <div class="py-2">
+          <div class="w-full rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 shadow-sm">
+            <img src="nss-1.png" alt="Neura Stream Switcher メイン画面プレビュー" class="w-full h-auto object-cover opacity-95 hover:opacity-100 transition-opacity" onerror="this.onerror=null; this.src='nss-preview.png';">
+            <div class="p-3 bg-white dark:bg-black border-t border-slate-100 dark:border-zinc-900 text-[11px] text-slate-500 dark:text-zinc-400 text-center font-medium">
+              図1. Neura Stream Switcher のメイン操作画面。OBSプレビュー、6シーン切替、ステータス領域、ミキサー、BGMプレイヤー、チャットを1画面に凝縮。
+            </div>
+          </div>
+        </div>
+
+        <!-- 比較カード (ビフォーアフター) -->
+        <section class="p-5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/60 dark:border-zinc-900 space-y-4">
+          <h3 class="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider font-mono flex items-center gap-2">
+            <span>💡</span> Neura Stream Switcherで変わる3つの配信体験
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            <!-- Card 1 -->
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-slate-100 dark:border-zinc-900 space-y-2">
+              <div class="text-xs text-slate-400 dark:text-zinc-500 line-through">配信中の複数ソフト往復＆音声事故</div>
+              <div class="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <span>✨</span> ワンタッチ全自動連携
+              </div>
+              <p class="text-[11px] md:text-xs text-slate-500 dark:text-zinc-400">シーン切り替え・BGM再生・6系統ミキサーの音量・ミュート調整がワンクリックで完全連動。</p>
+            </div>
+            <!-- Card 2 -->
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-slate-100 dark:border-zinc-900 space-y-2">
+              <div class="text-xs text-slate-400 dark:text-zinc-500 line-through">プラットフォームごとの設定切り替え頻発</div>
+              <div class="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <span>✨</span> 6シーン＆ミキサー完全分離
+              </div>
+              <p class="text-[11px] md:text-xs text-slate-500 dark:text-zinc-400">YouTube / Twitchのトグル切替で、画面・音量バランス・チャット基盤がリアルタイムに自動追従。</p>
+            </div>
+            <!-- Card 3 -->
+            <div class="p-4 rounded-lg bg-white dark:bg-black border border-slate-100 dark:border-zinc-900 space-y-2">
+              <div class="text-xs text-slate-400 dark:text-zinc-500 line-through">配信前の面倒な枠立て・チャット読み込み遅延</div>
+              <div class="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <span>✨</span> 固定キー即時配信＆ラグゼロ受信
+              </div>
+              <p class="text-[11px] md:text-xs text-slate-500 dark:text-zinc-400">予約枠なしの「⚡即時」配信対応。動画IDの全自動追従と通信フックによる遅延ゼロチャットを実現。</p>
+            </div>
+          </div>
+        </section>
+
+        <hr class="border-slate-100 dark:border-zinc-900">
+
+        <!-- 本文セクション -->
+        <div class="space-y-10 md:space-y-12">
+          
+          <!-- Section 1 -->
+          <section class="space-y-4">
+            <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <span class="font-mono text-slate-400 dark:text-zinc-600">01.</span> 🛠️ 【事前準備】OBSの設定と6つの基本シーン作成
+            </h2>
+            <div class="text-slate-600 dark:text-zinc-300 text-sm md:text-[15px] leading-relaxed space-y-4">
+              <p>
+                Neura Stream Switcher（NSS）はOBS Studio（以下 OBS）とWebSocketを介して主従連携します。導入のファーストステップとして、OBS側に基本となるシーンと音声の設定を行います。
+              </p>
+
+              <div class="space-y-4 mt-6">
+                <!-- Step 1 -->
+                <div class="p-4 border-l-2 border-indigo-400 dark:border-indigo-600 bg-slate-50 dark:bg-zinc-900/50">
+                  <h4 class="font-bold text-slate-800 dark:text-zinc-200 text-base">ステップ 1：6つの基本シーンを作成する</h4>
+                  <p class="mt-2 text-sm text-slate-600 dark:text-zinc-400">
+                    NSS v3.2.0では、配信本編の「MAIN」シーンがYouTube用とTwitch用で分離管理されています。OBSの「シーン」エリアで以下の6つの専用シーン（空の箱）を作成してください。
+                  </p>
+                  <div class="mt-3 overflow-x-auto">
+                    <table class="w-full text-xs text-left text-slate-600 dark:text-zinc-300 border-collapse">
+                      <thead>
+                        <tr class="border-b border-slate-200 dark:border-zinc-800 font-bold bg-slate-100/50 dark:bg-zinc-900/80">
+                          <th class="p-2 font-mono">シーン名</th>
+                          <th class="p-2">役割とNSSでの扱い</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100 dark:divide-zinc-900">
+                        <tr><td class="p-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">MAIN_YOUTUBE</td><td class="p-2">YouTube用メイン配信画面（雑談・ゲーム等）。YouTube選択時に実行</td></tr>
+                        <tr><td class="p-2 font-mono font-bold text-purple-600 dark:text-purple-400">MAIN_TWITCH</td><td class="p-2">Twitch用メイン配信画面。Twitch選択時に実行</td></tr>
+                        <tr><td class="p-2 font-mono">STANDBY</td><td class="p-2">配信開始前の待機画面</td></tr>
+                        <tr><td class="p-2 font-mono">INTRO</td><td class="p-2">オープニング画面</td></tr>
+                        <tr><td class="p-2 font-mono">PAUSE</td><td class="p-2">一時離席画面</td></tr>
+                        <tr><td class="p-2 font-mono">OUTRO</td><td class="p-2">配信終了後の締め画面</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="p-4 border-l-2 border-indigo-400 dark:border-indigo-600 bg-slate-50 dark:bg-zinc-900/50">
+                  <h4 class="font-bold text-slate-800 dark:text-zinc-200 text-base">ステップ 2：音声事故を防ぐ推奨キャプチャ設定</h4>
+                  <p class="mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    Discordの通話音やブラウザの通知音が予期せず流れる放送事故を防ぐため、OBSの「設定」→「音声」で<strong>「デスクトップ音声」を無効化</strong>します。<br>
+                    BGMやゲーム音は、各シーンのソース追加（＋）から<strong>「アプリケーション音声キャプチャ (BETA)」</strong>で個別に指定・取り込みを行ってください。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2 -->
+          <section class="space-y-4">
+            <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <span class="font-mono text-slate-400 dark:text-zinc-600">02.</span> 📖 アプリ初期設定と自己診断機能
+            </h2>
+            <div class="text-slate-600 dark:text-zinc-300 text-sm md:text-[15px] leading-relaxed space-y-3">
+              <p>NSSを起動したら、右上または設定モーダル（⚙️）から初期連携を行います。</p>
+              
+              <div class="space-y-4 mt-6">
+                <!-- Step 1 -->
+                <div class="p-4 border-l-2 border-indigo-400 dark:border-indigo-600 bg-slate-50 dark:bg-zinc-900/50">
+                  <h4 class="font-bold text-slate-800 dark:text-zinc-200 text-base">1. OBS WebSocket 接続とワンタッチ自動起動</h4>
+                  <p class="mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    OBSの「ツール」→「WebSocketサーバー設定」にある接続情報（IP / Port / Password）をNSSに登録します。<br>
+                    Windowsのショートカットキーを登録しておけば、NSS上の<strong>「LAUNCH OBS」</strong>ボタン1つでOBSのバックグラウンド起動から自動接続までが完結します。
+                  </p>
+                </div>
+
+                <!-- Alert Box -->
+                <div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-2">
+                  <h4 class="font-bold text-amber-800 dark:text-amber-400 text-sm flex items-center gap-2 font-mono uppercase tracking-wider">
+                    <span>⚡</span> 賢い自己診断と接続トラブル自動誘導
+                  </h4>
+                  <p class="text-xs md:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
+                    ルーター再起動等でIPが変更された場合でも、NSSがOS上のOBSプロセスを検知し、最大7回（約20秒）のリトライループを実行。「OBS起動中・接続不可」を自動判定して警告ボタンを展開し、修正すべきIPアドレス設定欄をハイライト点滅させて直接誘導してくれます。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3 -->
+          <section class="space-y-6 md:space-y-8">
+            <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <span class="font-mono text-slate-400 dark:text-zinc-600">03.</span> 📺 YouTube & Twitch 配信運用フロー
+            </h2>
+            <p class="text-slate-600 dark:text-zinc-300 text-sm md:text-[15px] leading-relaxed">
+              ヘッダー右上の切り替えトグル（YouTube / Twitch）をカチッと切り替えるだけで、配信スタイルと接続ロジック、およびOBSの画面出力がシームレスに同期・自動遷移します。
+            </p>
+
+            <!-- アプリスクリーンショット（配信管理パネル） -->
+            <div class="py-2">
+              <div class="w-full rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 shadow-sm">
+                <img src="nss-2.png" alt="配信プロファイル・プラットフォーム切替画面" class="w-full h-auto object-cover opacity-95 hover:opacity-100 transition-opacity">
+                <div class="p-3 bg-white dark:bg-black border-t border-slate-100 dark:border-zinc-900 text-[11px] text-slate-500 dark:text-zinc-400 text-center font-medium">
+                  図2. STREAM PROFILEエリア。YouTubeのコントロール画面。
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-6 pt-2">
+              <!-- Flow 1: YouTube -->
+              <div class="p-5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/60 dark:border-zinc-900 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-rose-600 dark:text-rose-400 text-base flex items-center gap-2">
+                    <span>🔴</span> YouTube Live 運用
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900">2つのモード選択</span>
+                </div>
+                <div class="space-y-3 text-xs md:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <div>
+                    <strong class="text-slate-800 dark:text-zinc-200">A. 予約枠（スケジュール）モード：</strong><br>
+                    事前に動画リンクを登録。メタデータ（タイトル・サムネイル・開始時間）を自動取得・保存して選択。
+                  </div>
+                  <div>
+                    <strong class="text-slate-800 dark:text-zinc-200">B. ⚡即時（固定キー）モード (新機能)：</strong><br>
+                    「⚡即時」ボタンで使い回しの固定キー枠を呼出。「STREAM START」を押すと、**約10秒後に裏側でライブ動画ID（Video ID）を自動検出**し、チャットへ自動接続！
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-zinc-500 pt-1 border-t border-slate-200/50 dark:border-zinc-900">
+                    ※検出が間に合わない場合もインラインの「✏️ 変更/貼付」ボタンで配信を止めずに即座に手動更新できます。
+                  </p>
+                </div>
+              </div>
+
+              <!-- Flow 2: Twitch -->
+              <div class="p-5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/60 dark:border-zinc-900 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-purple-600 dark:text-purple-400 text-base flex items-center gap-2">
+                    <span>🟣</span> Twitch 運用
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900">ワンクリック即オンエア</span>
+                </div>
+                <div class="space-y-3 text-xs md:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  <p>
+                    アカウントID（URLコピペ自動抽出対応）とストリームキーを登録して「SAVE CONFIG」を押すだけ。
+                  </p>
+                  <p>
+                    当日は「OBSに設定」を押してカスタムRTMPを同期し、「STREAM START」を押せば**ブラウザ操作不要でTwitch上に即座にライブオンエア**されます。
+                  </p>
+                  <p class="text-[11px] text-slate-500 dark:text-zinc-500 pt-1 border-t border-slate-200/50 dark:border-zinc-900">
+                    ※複雑なOAuth設定の手間がなく、古い認証の割り込み事故も全自動でシャットアウトします。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4 -->
+          <section class="space-y-6 md:space-y-8">
+            <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <span class="font-mono text-slate-400 dark:text-zinc-600">04.</span> 🎵 WASAPI直結BGM再生＆6系統自動オーディオミキサー
+            </h2>
+
+            <!-- アプリスクリーンショット（ミキサー＆プレイヤー） -->
+            <div class="py-2">
+              <div class="w-full rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 shadow-sm">
+                <img src="nss-3.png" alt="6系統オーディオミキサーとBGMプレイヤー" class="w-full h-auto object-cover opacity-95 hover:opacity-100 transition-opacity">
+                <div class="p-3 bg-white dark:bg-black border-t border-slate-100 dark:border-zinc-900 text-[11px] text-slate-500 dark:text-zinc-400 text-center font-medium">
+                  図3. STREAM & MIXER スロットおよび BGM PLAYER スロットの操作画面。
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-6">
+              <div class="space-y-3">
+                <h3 class="font-bold text-slate-800 dark:text-zinc-200 text-[15px]">1. Rust (WASAPI) ネイティブオーディオ基盤</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  ブラウザオーディオを廃止し、Rust(rodio)によるOS音声ストリーム直接制御を採用。オーディオ機器の切断・切り替え時も自動復帰するセルフヒーリング機能を搭載しています。
+                </p>
+                <ul class="list-disc pl-5 text-xs md:text-sm text-slate-600 dark:text-zinc-400 space-y-1">
+                  <li><strong>リアルタイム音量調整：</strong>曲の音量補正(dB)を変更すると、再生中の楽曲にその場で即時反映。</li>
+                  <li><strong>フェード音量復帰記憶：</strong>FADEボタンで消音後、復帰時は元の音量パーセンテージへ正確に復元。</li>
+                </ul>
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="font-bold text-slate-800 dark:text-zinc-200 text-[15px]">2. シーン連動ミキサープリセット</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  MIC, SLOT1〜4, BGMの6系統ミキサーを完備。右クリックで各シーンの音量・ミュート状態をプリセットとして保存可能。
+                </p>
+                <ul class="list-disc pl-5 text-xs md:text-sm text-slate-600 dark:text-zinc-400 space-y-1">
+                  <li><strong>プラットフォーム別独立：</strong>main_youtube と main_twitch で異なる音量バランス（雑談用↔ゲーム用）を個別記憶。</li>
+                  <li><strong>フェーダーロック (🔒)：</strong>ソースの左右シャッフルを予防して固定配置。</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 5 -->
+          <section class="space-y-6 md:space-y-8">
+            <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+              <span class="font-mono text-slate-400 dark:text-zinc-600">05.</span> 💬 遅延ゼロチャット＆OBSオーバーレイ一元化
+            </h2>
+            <div class="text-slate-600 dark:text-zinc-300 text-sm md:text-[15px] leading-relaxed space-y-4">
+              <p>
+                YouTubeのAPI定期ポーリングによる数秒のタイムラグを排除。裏で起動する子WebView2のネットワークパケットフック（YouTube）およびIRCダイレクトソケット（Twitch）により、<strong>実世界とほぼ同時の「ラグゼロ受信」</strong>を実現します。
+              </p>
+
+              <div class="p-5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/60 dark:border-zinc-900 space-y-4">
+                <h4 class="font-bold text-slate-800 dark:text-zinc-200 text-sm flex items-center gap-2 font-mono uppercase tracking-wider">
+                  <span>🎨</span> OBSオーバーレイ（ワンテンプレート共通インジェクション）
+                </h4>
+                <ul class="list-disc pl-5 text-xs md:text-sm text-slate-600 dark:text-zinc-400 space-y-2 leading-relaxed">
+                  <li><strong>履歴を保持するトグル機構：</strong>NSS側でチャット表示を「OFF」にしてもソース自体は削除せず、可視状態（目玉アイコン）のみを制御。シーンを変えたり再表示してもリロードが発生せずチャット履歴がそのまま保持されます。</li>
+                  <li><strong>シーン別個別位置（オーバーライド）：</strong>全シーン共通の座標・サイズに加え、特定シーン（MAINやPAUSE等）だけ異なる位置や大きさに配置する個別の位置設定が可能。</li>
+                  <li><strong>📥 OBSから位置を逆引き取得：</strong>配信者がOBSプレビュー上でマウス操作して調整した位置・サイズを、ボタン一つでNSS側に吸い出して自動保存できます。</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- ご利用上の注意 (Callout Box) -->
+          <section>
+            <div class="p-5 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 space-y-3 text-sm text-slate-700 dark:text-zinc-300">
+              <div class="font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-2 font-mono uppercase tracking-wider">
+                <span>💡</span> 快適運用のヒントと注意事項
+              </div>
+              <ul class="list-disc pl-5 space-y-2 leading-relaxed text-xs md:text-sm">
+                <li><strong>9:16比率の完全固定：</strong>ウィンドウはサブモニター（特に縦画面）での誤操作を防ぐためアスペクト比が完全固定されています。最大化機能は縦画面環境のモニターに配置した際のみ有効化されます。</li>
+                <li><strong>激流コメント時の保護（平滑化バッファ）：</strong>スパチャラッシュやコメントバーストが発生した際も、250msの自動キューイング調整池が働き、配信映像のコマ落ち（フレームドロップ）を防ぎます。</li>
+              </ul>
+            </div>
+          </section>
+
+        </div>
+
+      </article>
+
+      <div id="share-container"></div>
+      <script src="/js/article-share.js"></script>
+
+    </main>
+
+    <!-- フッター -->
+    
+<!-- NMA-LINKS-START -->
+<nav class="mt-12 pt-6 border-t border-slate-200 dark:border-zinc-800 flex justify-between items-stretch gap-4">
+  <a href="./multilingual-seo" class="flex-1 p-4 border border-slate-200 dark:border-zinc-800 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition text-left block"><div class="text-xs text-slate-500 mb-1">← 古い記事</div><div class="text-sm font-bold text-slate-800 dark:text-slate-200 line-clamp-2">トップページだけ翻訳してサチコにサイトを乗っ取られた話</div></a>
+  <div class="flex-1 p-4 border border-transparent"></div>
+</nav>
+<!-- NMA-LINKS-END -->
+
+<footer class="bg-slate-50 dark:bg-zinc-950 border-t border-slate-200 dark:border-zinc-900 py-8 text-center text-xs text-slate-500 dark:text-zinc-500 space-y-1.5 relative z-10">
+      <p>Neura Stream Switcher — Stream Control Center for OBS Studio</p>
+      <p class="font-mono">&copy; 2026 Neura Stream Team</p>
+    </footer>
+  </div>
+
+
+<!-- NMA-FOOTER-START -->
+<div id="modal-overlay" class="fixed inset-0 bg-black/60 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm" onclick="closeModal()">
+    <div class="bg-white dark:bg-[#1c1c1c] w-full max-w-xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-transparent dark:border-gray-800 text-gray-800 dark:text-gray-100" onclick="event.stopPropagation()">
+      <div class="p-5 border-b dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-[#242424]">
+        <h3 id="modal-title" class="font-bold text-lg text-gray-900 dark:text-gray-100"></h3>
+        <button onclick="closeModal()" class="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 md:p-8 overflow-y-auto text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
+      </div>
+    </div>
+  </div>
+
+  <div id="raw-privacy-policy" class="hidden">
+    <div class="space-y-4">
+      <p>当サイトは、ユーザーのプライバシーを尊重し、個人情報の保護に努めます。</p>
+      <p>当サイトにおいて、氏名やメールアドレス等の個人情報を直接取得・保存することはありません。</p>
+      <p>なお、サイトの閲覧に伴い、セキュリティ対策や利便性向上、およびアクセス解析や適切な広告配信のために、Cookie（クッキー）等の技術を利用してIPアドレス等の技術的情報が自動的に送受信される場合があります。これらは匿名化されており、個人を特定する目的で利用することはありません。</p>
+      <p>当サイトで提供される楽曲は、利用規約の範囲内で安全にご利用いただけます。</p>
+    </div>
+  </div>
+
+  <div id="raw-terms" class="hidden">
+    <div class="space-y-4">
+      <p>1. 著作権と利用許諾：提供される楽曲の著作権は制作者に帰属します。ユーザーは、非商用・商用を問わず、本楽曲を無料で利用することができます。</p>
+      <p>2. 禁止事項：楽曲の二次配布、販売、および自作発言は固く禁じます。</p>
+      <p>3. 著作権管理システム等への登録禁止：YouTubeのContent IDなどの自動著作権管理システム、およびJASRAC等の著作権管理団体へ当サイトの楽曲を登録することは、いかなる理由や派生作品であっても固く禁じます。</p>
+      <p>4. AI生成物の明示と識別情報：当サイトで公開されるすべての音源は、生成AIにより作成されたコンテンツです。EU AI法を含む各地域の法令に基づき、AI生成物であることを明示しています。また、音源にはGoogle SynthID等の識別情報が埋め込まれており、AI生成であることを確認できる仕組みが含まれています。これらの識別情報は利用者の個人情報とは無関係であり、追跡や特定を目的とするものではありません。</p>
+      <p>5. 免責事項：当サイトで提供するBGM、ツール、および掲載情報の利用により生じた直接的または間接的なトラブル、損失、損害について、当運営者は一切の責任を負いません。ご利用はユーザー自身の責任において行ってください。</p>
+      <p>6. 規約の変更：本規約は、事前の予告なく変更される場合があります。変更後は、当サイト上に掲示された時点より効力を生じるものとします。</p>
+    </div>
+  </div>
+
+  <div id="raw-contact" class="hidden">
+    <div class="space-y-4">
+      <p>サービスに関するご質問やお問い合わせは、以下の連絡先までお願いいたします。</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <a href="mailto:neura.jp.project@gmail.com" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#242424] border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-[#2e2e2e] transition shadow-sm">
+          <span class="text-xs font-bold text-gray-400 dark:text-gray-500 w-16 tracking-wider">Email</span>
+          <span class="text-sm text-gray-700 dark:text-gray-300 truncate font-medium">neura.jp.project@gmail.com</span>
+        </a>
+        <a href="https://www.youtube.com/@Neura-music-Archive" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#242424] border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-[#2e2e2e] transition shadow-sm">
+          <span class="text-xs font-bold text-gray-400 dark:text-gray-500 w-16 tracking-wider">YouTube</span>
+          <span class="text-sm text-gray-700 dark:text-gray-300 truncate font-medium">@Neura-music-Archive</span>
+        </a>
+        <a href="https://x.com/neura_music" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#242424] border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-[#2e2e2e] transition shadow-sm">
+          <span class="text-xs font-bold text-gray-400 dark:text-gray-500 w-16 tracking-wider">X</span>
+          <span class="text-sm text-gray-700 dark:text-gray-300 truncate font-medium">@neura_music</span>
+        </a>
+        <a href="https://neura-music.booth.pm/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#242424] border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-[#2e2e2e] transition shadow-sm">
+          <span class="text-xs font-bold text-gray-400 dark:text-gray-500 w-16 tracking-wider">BOOTH</span>
+          <span class="text-sm text-gray-700 dark:text-gray-300 truncate font-medium">neura-music.booth.pm</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="raw-ads" class="hidden">
+    <div class="space-y-4">
+      <p>当サイトでは、サービスの安定的かつ継続的な提供を目的として、一部のページに広告を掲載しております。ユーザーの皆様のご理解とご協力をお願い申し上げます。</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      function openModal(pageKey) {
+        let modalTitle = "";
+        let modalContent = "";
+
+        if (pageKey === 'privacy') {
+          modalTitle = "プライバシーポリシー";
+          const privacySource = document.getElementById('raw-privacy-policy');
+          modalContent = privacySource ? privacySource.innerHTML : "プライバシーポリシーの読み込みに失敗しました。";
+        } else if (pageKey === 'about') {
+          modalTitle = "このサイトについて";
+          
+          const sections = [
+            { id: 'raw-terms', title: '利用規約' },
+            { id: 'raw-contact', title: 'お問い合わせ' },
+            { id: 'raw-ads', title: '広告の掲載について' }
+          ];
+
+          let mergedHtml = "";
+          
+          sections.forEach(sec => {
+            const el = document.getElementById(sec.id);
+            if (el) {
+              mergedHtml += `
+                <div class="mb-10 last:mb-0">
+                  <h4 class="text-xl font-bold text-gray-900 dark:text-gray-100 border-b border-gray-200 dark:border-gray-800 pb-2 mb-4">
+                    ${sec.title}
+                  </h4>
+                  <div class="space-y-4">
+                    ${el.innerHTML}
+                  </div>
+                </div>
+              `;
+            }
+          });
+
+          modalContent = mergedHtml ? mergedHtml : "<p class='text-gray-500'>データの読み込みに失敗しました。</p>";
+        }
+
+        const modal = document.getElementById('modal-overlay');
+        const titleEl = document.getElementById('modal-title');
+        const bodyEl = document.getElementById('modal-body');
+        
+        if (modal) {
+          titleEl.textContent = modalTitle;
+          bodyEl.innerHTML = modalContent;
+          modal.style.display = 'flex';
+        }
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('modal-overlay');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+      }
+
+      window.openModal = openModal;
+      window.closeModal = closeModal;
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const selector = document.getElementById('generator-selector');
+        if (selector) {
+          const currentPath = window.location.pathname;
+          const options = Array.from(selector.options);
+          const matchedOption = options.find(opt => opt.value && currentPath.includes(opt.value));
+          if (matchedOption) {
+            selector.value = matchedOption.value;
+          } else {
+            selector.value = "";
+          }
+        }
+      });
+    })();
+  </script>
+<!-- NMA-FOOTER-END -->
+
+</body>
+
+</html>
