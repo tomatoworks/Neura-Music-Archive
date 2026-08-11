@@ -152,13 +152,20 @@
       "title": "タイマーの作り方",
       "content_url": "contents/tools/timer/neura_timer_manual.html",
       "date": "2026-06-28",
-      "is_visible": true
+      "is_visible": false
     },
     {
       "id": "article_20260706011035",
       "title": "戦いの記録",
       "content_url": "./contents/articles/spaとmpafinal.html",
       "date": "2026-07-06",
+      "is_visible": true
+    },
+    {
+      "id": "article_20260811070125",
+      "title": "配信を簡単にするアプリ",
+      "content_url": "contents/tools/NSS/neura_stream_switcher_article.html",
+      "date": "2026-08-11",
       "is_visible": true
     }
   ]
