@@ -367,6 +367,7 @@
                         <li class="platform-content" data-platform="youtube"><a href="#sec3-a">└ 3-A. 予約枠（スケジュール）配信モード</a></li>
                         <li class="platform-content" data-platform="youtube"><a href="#sec3-b">└ 3-B. 固定キー（即時）配信モード</a></li>
                         <li class="platform-content" data-platform="twitch"><a href="#sec4">4. SS × Twitch ライブ配信：完全フロー</a></li>
+                        <li><a href="#sec5">5. よくある質問（Q&A）</a></li>
                     </ul>
                 </div>
 
@@ -743,6 +744,130 @@
                                 OBS からの映像送信が停止し、Twitch 側でも自動的に「オフライン」へと切り替わります（配信録画がVODとしてチャンネルに自動保存されます）。
                             </li>
                         </ol>
+                    </div>
+
+                    <!-- Section 5 -->
+                    <h2 id="sec5">5. よくある質問（Q&A）</h2>
+
+                    <!-- Q1 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            NSSのプレビュー画面がカクカクしています。実際の配信もカクついてしまうのでしょうか？
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">実際の配信はOBSの設定通り（60fpsなど）滑らかに送信されていますのでご安心ください。</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    OBSのシステム仕様上、外部アプリに対して動画を直接送信する機能はなく、「静止画（スクリーンショット）を受け渡す機能」のみが用意されています。そのため、NSSのプレビューはOBSから定期的に静止画を受け取って更新する仕組み（パラパラ漫画のような方式）になっています。<br>
+                                    あくまで「画面が意図したシーンに正しく切り替わっているか」を確認するための簡易モニターですので、配信中の映像品質には一切影響ありません。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            ヘッドホンからはBGMが聞こえるのに、OBSの配信や録画にBGMが乗りません。
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">OBS側のシーンに「アプリケーション音声キャプチャ」を追加しているかご確認ください。</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    本マニュアルで推奨している設定（放送事故防止のためにグローバルのデスクトップ音声を無効化する構成）で運用されている場合、OBS側で明示的に音声を指定する必要があります。<br>
+                                    各シーンのソース一覧で「＋」を押し、<strong>「アプリケーション音声キャプチャ」</strong>を追加して、ウィンドウ対象に <strong>Neura Stream Switcher.exe</strong> を指定してください。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            YouTubeの即時配信で、配信を開始してもチャットが自動接続されません。
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">YouTube側の公開設定が「限定公開」または「非公開」になっていませんか？</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    自動検出機能は、チャンネルの公開配信ページを巡回して動画IDを特定します。そのため、限定公開や非公開のテスト配信時はYouTubeの仕様上、自動検出が行われません。<br>
+                                    限定公開時や検出が間に合わない場合は、STREAM PROFILE パネルの <strong>「✏️ 変更 / 貼付」ボタン</strong> を押し、YouTube Studio の「共有」からコピーした動画URLを直接貼り付けて保存してください。配信中でも即座にチャットが接続されます。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            シーンを切り替えると、ミキサーのフェーダーの並び順が変わってしまいます。
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">各フェーダー上部の「🔒（ロックアイコン）」を点灯させて位置を固定してください。</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    初期状態（🔓 アンロック時）では、OBSから送られてくる音声ソースが名前順（五十音順）で左から順に自動配置されます。<br>
+                                    一度各ソースが表示された状態で <strong>🔒 アイコンをクリックして点灯</strong> させると、そのフェーダー位置にソース名が固定され、シーンを切り替えても配置が崩れなくなります。<br>
+                                    <em>※なお、Chrome等の一般的なブラウザアプリはWindows側の仕様により「アプリケーション音声キャプチャ」に対応していません。ブラウザ音声を取り込む場合はOBS内部の「ブラウザソース（音声制御を有効化）」をご利用ください。</em>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            OBSを起動しているのに「OBS起動中・接続不可: サーバーIPを確認」と表示されます。
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">PCやルーターの再起動により、PCのローカルIPアドレスが変更された可能性があります。</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    OBSのメニューから「ツール」→「WebSocketサーバー設定」→「接続情報を表示」を開き、表示されている「サーバーIP」を確認してください。<br>
+                                    NSSの設定画面（黄色く点滅しているアラートボタンを押すと開きます）の「OBS Connection」→「サーバーIP」欄を最新のIPアドレスに書き換えることで接続が復帰します。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            Zip版を初回起動したとき「WindowsによってPCが保護されました」と青い警告画面が出ます。
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">青い警告画面上の「詳細情報」をクリックし、「実行」を押してください。</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    本アプリは個人開発のフリーウェアとして配布しているため、高額な商用コード署名を組み込んでおらず、Windows Defender（SmartScreen）が標準的な確認画面を表示します。<br>
+                                    アプリ自体に危険性や外部通信トラッカー等は一切含まれておりませんので、安心して「実行」を選択して起動してください。
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
