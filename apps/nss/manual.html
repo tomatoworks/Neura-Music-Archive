@@ -497,6 +497,13 @@
                         <li><strong>OBS接続エラーの自己診断とハイライト表示:</strong><br>
                             OBSが起動しているにもかかわらず WebSocket に接続できない（ルーター再起動等によるサーバーIP変更）場合、NSSがプロセスを自動検出してアラートボタンを表示します。クリックすると本設定画面のサーバーIP欄がハイライト点滅しますので、最新のIPアドレスと照合・修正してください。
                         </li>
+                        <li><strong>プレビュー方式設定（PREVIEW MODE）:</strong><br>
+                            アプリ左上のプレビュー画面の描画方式を選択できます。
+                            <ul>
+                                <li><strong>⚡ VIRTUAL CAMERA（推奨・60FPS）:</strong> OBSの仮想カメラとダイレクト連携し、CPU負荷1%未満・遅延ほぼゼロの滑らかな60FPSプレビューを表示します（OBS側の仮想カメラも自動起動・自動停止されます）。</li>
+                                <li><strong>📷 SCREENSHOT（互換モード）:</strong> WebSocket経由で定期的に静止画を受け取って描画します。カメラ権限が制限された環境等でのフォールバック用です。</li>
+                            </ul>
+                        </li>
                     </ul>
 
                     <!-- スクショ設置スペース 2-1 -->
@@ -753,17 +760,39 @@
                     <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
                         <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
                             <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
-                            NSSのプレビュー画面がカクカクしています。実際の配信もカクついてしまうのでしょうか？
+                            NSSのプレビュー画面がカクカクしています（または静止画のまま更新が遅い）。
                         </h3>
                         <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
                             <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
                             <div>
                                 <p style="margin-top: 0; margin-bottom: 12px;">
-                                    <strong style="color: var(--text-primary);">実際の配信はOBSの設定通り（60fpsなど）滑らかに送信されていますのでご安心ください。</strong>
+                                    <strong style="color: var(--text-primary);">プレビュー設定が「SCREENSHOT（互換モード）」になっているか、仮想カメラが未検出の可能性があります。</strong>
                                 </p>
                                 <p style="margin-bottom: 0;">
-                                    OBSのシステム仕様上、外部アプリに対して動画を直接送信する機能はなく、「静止画（スクリーンショット）を受け渡す機能」のみが用意されています。そのため、NSSのプレビューはOBSから定期的に静止画を受け取って更新する仕組み（パラパラ漫画のような方式）になっています。<br>
-                                    あくまで「画面が意図したシーンに正しく切り替わっているか」を確認するための簡易モニターですので、配信中の映像品質には一切影響ありません。
+                                    本アプリは <strong>OBS仮想カメラ連携による 60FPS の滑らかなダイレクト描画</strong> に標準対応しています。プレビューがカクカクしている場合は、以下の点をご確認ください。<br>
+                                    1. <strong>プレビューモードの確認:</strong> 設定モーダル（⚙アイコン）を開き、「UI Appearance」→「PREVIEW MODE」が <strong>「⚡ VIRTUAL CAMERA」</strong> に設定されているか確認してください。<br>
+                                    2. <strong>Windowsのカメラ権限:</strong> Windowsの「設定」→「プライバシーとセキュリティ」→「カメラ」で、アプリへのカメラアクセスが許可されているかご確認ください。<br>
+                                    <em>※SCREENSHOTモードになっている場合や仮想カメラが検出できない場合は、安全のため自動的にスクリーンショット互換モード（低レート更新）へ切り替わります（実際の配信映像の品質には影響ありません）。</em>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q1-2 -->
+                    <div class="faq-item" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px;">
+                        <h3 style="color: var(--text-primary); font-size: 1.15rem; margin-top: 0; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
+                            <span style="color: var(--accent-emerald); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">Q.</span>
+                            OBSを閉じるときに「仮想カメラが動作中です。終了しますか？」と聞かれます。
+                        </h3>
+                        <div style="display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); line-height: 1.7;">
+                            <span style="color: var(--accent-cyan); font-size: 1.4rem; line-height: 1.2; font-weight: 900;">A.</span>
+                            <div>
+                                <p style="margin-top: 0; margin-bottom: 12px;">
+                                    <strong style="color: var(--text-primary);">NSSを先に終了（✕ボタン）してからOBSを閉じると、ダイアログが出なくなります。</strong>
+                                </p>
+                                <p style="margin-bottom: 0;">
+                                    NSSはプレビューのためにOBSの仮想カメラを自動起動しています。NSSのタイトルバーにある「✕」ボタンを押して終了すると、裏でOBSの仮想カメラも自動的に安全停止します。<br>
+                                    そのため、<strong>「配信終了後は NSS を先に終了し、その後に OBS を閉じる」</strong>という順序で行うことで、OBS側の終了確認ダイアログを出さずにスムーズに終了できます。
                                 </p>
                             </div>
                         </div>
